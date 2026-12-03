@@ -25,22 +25,22 @@ export function AdminPagination({
     const end = Math.min(totalItems, safePage * pageSize);
 
     return (
-        <div className="flex flex-col gap-2.5 border-t border-border bg-white px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-border bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="tabular-nums text-muted-foreground">
                 Showing <span className="font-medium text-foreground">{start}</span>–
                 <span className="font-medium text-foreground">{end}</span> of <span className="font-medium text-foreground">{totalItems}</span>
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">Rows</span>
                     <Select value={String(pageSize)} onValueChange={(val) => val && onPageSizeChange(Number(val))}>
-                        <SelectTrigger className="h-7 w-[68px] text-xs tabular-nums">
+                        <SelectTrigger className="h-9 w-[74px] text-sm tabular-nums">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             {pageSizeOptions.map((size) => (
-                                <SelectItem key={size} value={String(size)} className="text-xs tabular-nums">
+                                <SelectItem key={size} value={String(size)} className="text-sm tabular-nums">
                                     {size}
                                 </SelectItem>
                             ))}
@@ -53,7 +53,7 @@ export function AdminPagination({
                     <span className="font-medium text-foreground">{totalPages}</span>
                 </span>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                     <Button
                         type="button"
                         variant="outline"
@@ -61,9 +61,9 @@ export function AdminPagination({
                         disabled={safePage <= 1}
                         onClick={() => onPageChange(safePage - 1)}
                         aria-label="Previous page"
-                        className="h-7 px-2 text-xs"
+                        className="h-9 px-3 text-sm"
                     >
-                        <ChevronLeft className="h-3.5 w-3.5" />
+                        <ChevronLeft className="h-4 w-4" />
                         Prev
                     </Button>
                     <Button
@@ -73,10 +73,10 @@ export function AdminPagination({
                         disabled={safePage >= totalPages}
                         onClick={() => onPageChange(safePage + 1)}
                         aria-label="Next page"
-                        className="h-7 px-2 text-xs"
+                        className="h-9 px-3 text-sm"
                     >
                         Next
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
             </div>

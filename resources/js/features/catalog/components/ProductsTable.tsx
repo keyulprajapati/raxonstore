@@ -174,12 +174,12 @@ export function ProductsTable({
     return (
         <div className="overflow-hidden rounded-lg border border-border bg-white">
             <div className="overflow-x-auto">
-                <table className="w-full text-[13px]">
+                <table className="w-full min-w-[720px] text-sm">
                     <thead>
                         {table.getHeaderGroups().map((headerGroup) => (
-                            <tr key={headerGroup.id} className="h-[34px] border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
+                            <tr key={headerGroup.id} className="h-10 border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
                                 {headerGroup.headers.map((header) => (
-                                    <th key={header.id} className="px-3">
+                                    <th key={header.id} className="px-3.5">
                                         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                                     </th>
                                 ))}
@@ -188,9 +188,9 @@ export function ProductsTable({
                     </thead>
                     <tbody>
                         {table.getRowModel().rows.map((row) => (
-                            <tr key={row.id} className="h-[36px] border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
+                            <tr key={row.id} className="h-12 border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
                                 {row.getVisibleCells().map((cell) => (
-                                    <td key={cell.id} className="px-3 py-2">
+                                    <td key={cell.id} className="px-3.5 py-2.5">
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </td>
                                 ))}

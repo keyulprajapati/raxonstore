@@ -30,40 +30,42 @@ export function ClickEventsTable({ clicks, page, pageSize, total }: ClickEventsT
                     </div>
                 ) : (
                     <div>
-                        <table className="w-full text-[13px]">
-                            <thead>
-                                <tr className="h-[34px] border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
-                                    <th className="px-4">Product</th>
-                                    <th className="px-3">Platform</th>
-                                    <th className="px-4 text-right">Timestamp</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {clicks.map((click) => (
-                                    <tr key={click.id} className="h-[36px] border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
-                                        <td className="px-4 py-2">
-                                            <Link href={adminRoutes.productEdit(click.product.id)} className="font-medium hover:text-primary">
-                                                {click.product.name}
-                                            </Link>
-                                        </td>
-                                        <td className="px-3">
-                                            <Badge
-                                                className={`rounded-full text-[10px] ${
-                                                    click.platform === 'AMAZON'
-                                                        ? 'bg-[#E8F5EE] text-[#157A4A]'
-                                                        : 'bg-[#E6F0FE] text-[#1D4ED8]'
-                                                }`}
-                                            >
-                                                {click.platform}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-4 text-right text-xs tabular-nums text-muted-foreground">
-                                            {formatShortDateTime(click.createdAt)}
-                                        </td>
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[480px] text-sm">
+                                <thead>
+                                    <tr className="h-10 border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
+                                        <th className="px-4">Product</th>
+                                        <th className="px-3">Platform</th>
+                                        <th className="px-4 text-right">Timestamp</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {clicks.map((click) => (
+                                        <tr key={click.id} className="h-12 border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
+                                            <td className="px-4 py-2.5">
+                                                <Link href={adminRoutes.productEdit(click.product.id)} className="font-medium hover:text-primary">
+                                                    {click.product.name}
+                                                </Link>
+                                            </td>
+                                            <td className="px-3">
+                                                <Badge
+                                                    className={`rounded-full text-xs ${
+                                                        click.platform === 'AMAZON'
+                                                            ? 'bg-[#E8F5EE] text-[#157A4A]'
+                                                            : 'bg-[#E6F0FE] text-[#1D4ED8]'
+                                                    }`}
+                                                >
+                                                    {click.platform}
+                                                </Badge>
+                                            </td>
+                                            <td className="px-4 text-right text-xs tabular-nums text-muted-foreground">
+                                                {formatShortDateTime(click.createdAt)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
 
                         <AdminPagination
                             page={page}

@@ -50,43 +50,43 @@ export function ProductsToolbar({
     onResetAll,
 }: ProductsToolbarProps) {
     return (
-        <div className="space-y-3 rounded-lg border border-border bg-white p-3.5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-3 rounded-lg border border-border bg-white p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <Tabs value={initialStatus} onValueChange={(val) => onUpdateQueryParams({ status: val })}>
-                    <TabsList className="h-8">
-                        <TabsTrigger value="ALL" className="text-xs">
+                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-auto">
+                        <TabsTrigger value="ALL" className="h-8 text-xs sm:text-sm">
                             All ({counts.ALL})
                         </TabsTrigger>
-                        <TabsTrigger value="ACTIVE" className="text-xs">
+                        <TabsTrigger value="ACTIVE" className="h-8 text-xs sm:text-sm">
                             Active ({counts.ACTIVE})
                         </TabsTrigger>
-                        <TabsTrigger value="DRAFT" className="text-xs">
+                        <TabsTrigger value="DRAFT" className="h-8 text-xs sm:text-sm">
                             Draft ({counts.DRAFT})
                         </TabsTrigger>
-                        <TabsTrigger value="ARCHIVED" className="text-xs">
+                        <TabsTrigger value="ARCHIVED" className="h-8 text-xs sm:text-sm">
                             Archived ({counts.ARCHIVED})
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative">
-                        <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                    <div className="relative flex-1 sm:flex-none">
+                        <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             value={searchValue}
                             onChange={(e) => onSearchChange(e.target.value)}
                             placeholder="Search title, slug, SKU..."
                             aria-label="Search products"
-                            className="h-8 w-56 pr-7 pl-8 text-xs"
+                            className="h-9 w-full pr-8 pl-9 text-sm sm:w-64"
                         />
                         {searchValue ? (
                             <button
                                 type="button"
                                 onClick={onClearSearch}
                                 aria-label="Clear search"
-                                className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
+                                className="absolute top-2.5 right-2.5 text-muted-foreground hover:text-foreground"
                             >
-                                <X className="h-3.5 w-3.5" />
+                                <X className="h-4 w-4" />
                             </button>
                         ) : null}
                     </div>
@@ -96,12 +96,12 @@ export function ProductsToolbar({
                         variant={showAdvanced || advancedCount > 0 ? 'secondary' : 'outline'}
                         size="sm"
                         onClick={onToggleAdvanced}
-                        className="h-8 text-xs"
+                        className="h-9 text-sm"
                     >
-                        <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                        <SlidersHorizontal className="mr-1.5 h-4 w-4 text-primary" />
                         Filter
                         {advancedCount > 0 ? (
-                            <Badge className="ml-1.5 rounded-full bg-primary px-1.5 py-0 text-[10px] text-primary-foreground">
+                            <Badge className="ml-1.5 rounded-full bg-primary px-1.5 py-0 text-xs text-primary-foreground">
                                 {advancedCount}
                             </Badge>
                         ) : null}
@@ -114,9 +114,9 @@ export function ProductsToolbar({
                             size="icon"
                             aria-label="Table view"
                             onClick={() => onViewModeChange('table')}
-                            className="h-7 w-7"
+                            className="h-8 w-8"
                         >
-                            <List className="h-3.5 w-3.5" />
+                            <List className="h-4 w-4" />
                         </Button>
                         <Button
                             type="button"
@@ -124,9 +124,9 @@ export function ProductsToolbar({
                             size="icon"
                             aria-label="Grid view"
                             onClick={() => onViewModeChange('grid')}
-                            className="h-7 w-7"
+                            className="h-8 w-8"
                         >
-                            <LayoutGrid className="h-3.5 w-3.5" />
+                            <LayoutGrid className="h-4 w-4" />
                         </Button>
                     </div>
 

@@ -352,7 +352,13 @@ html:has([data-announcement]) {
 }
 
 html:has(.admin-shell) {
-    font-size: 13px;
+    font-size: 15px;
+}
+
+@media (min-width: 640px) {
+    html:has(.admin-shell) {
+        font-size: 16px;
+    }
 }
 
 .bg-canvas {
