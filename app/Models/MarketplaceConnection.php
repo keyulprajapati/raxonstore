@@ -34,7 +34,7 @@ class MarketplaceConnection extends Model
     }
 
     /**
-     * Resolve effective credentials by merging encrypted DB values over .env defaults.
+     * Resolve effective credentials strictly from database-stored settings.
      *
      * @return array<string, string>
      */
@@ -44,18 +44,18 @@ class MarketplaceConnection extends Model
 
         $defaults = match ($this->platform) {
             'AMAZON' => [
-                'client_id' => (string) config('services.amazon_sp.client_id', ''),
-                'client_secret' => (string) config('services.amazon_sp.client_secret', ''),
-                'refresh_token' => (string) config('services.amazon_sp.refresh_token', ''),
-                'seller_id' => (string) config('services.amazon_sp.seller_id', ''),
-                'marketplace_id' => (string) config('services.amazon_sp.marketplace_id', 'A21TJRUUN4KGV'),
-                'endpoint' => (string) config('services.amazon_sp.endpoint', 'https://sellingpartnerapi-eu.amazon.com'),
+                'client_id' => '',
+                'client_secret' => '',
+                'refresh_token' => '',
+                'seller_id' => '',
+                'marketplace_id' => 'A21TJRUUN4KGV',
+                'endpoint' => 'https://sellingpartnerapi-eu.amazon.com',
             ],
             'FLIPKART' => [
-                'app_id' => (string) config('services.flipkart_seller.app_id', ''),
-                'app_secret' => (string) config('services.flipkart_seller.app_secret', ''),
-                'base_url' => (string) config('services.flipkart_seller.base_url', 'https://api.flipkart.net/sellers'),
-                'oauth_url' => (string) config('services.flipkart_seller.oauth_url', 'https://api.flipkart.net/oauth-service/oauth/token'),
+                'app_id' => '',
+                'app_secret' => '',
+                'base_url' => 'https://api.flipkart.net/sellers',
+                'oauth_url' => 'https://api.flipkart.net/oauth-service/oauth/token',
             ],
             default => [],
         };
