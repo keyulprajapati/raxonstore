@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    'amazon_sp' => [
+        'client_id' => env('AMAZON_SP_CLIENT_ID'),
+        'client_secret' => env('AMAZON_SP_CLIENT_SECRET'),
+        'refresh_token' => env('AMAZON_SP_REFRESH_TOKEN'),
+        'seller_id' => env('AMAZON_SP_SELLER_ID'),
+        'marketplace_id' => env('AMAZON_SP_MARKETPLACE_ID', 'A21TJRUUN4KGV'),
+        'endpoint' => env('AMAZON_SP_ENDPOINT', 'https://sellingpartnerapi-eu.amazon.com'),
+    ],
+
+    'flipkart_seller' => [
+        'app_id' => env('FLIPKART_SELLER_APP_ID'),
+        'app_secret' => env('FLIPKART_SELLER_APP_SECRET'),
+        'base_url' => env('FLIPKART_SELLER_BASE_URL', 'https://api.flipkart.net/sellers'),
+        'oauth_url' => env('FLIPKART_SELLER_OAUTH_URL', 'https://api.flipkart.net/oauth-service/oauth/token'),
+    ],
+
 ];

@@ -1,0 +1,324 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Marketplace;
+
+use App\DTOs\Marketplace\SyncedMarketplaceProductData;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class AmazonSpApiService
+{
+    /**
+     * @param  array<string, string>  $creds
+     * @return array{ok: bool, message: string}
+     */
+    public function testConnection(array $creds): array
+    {
+        try {
+            $token = $this->getAccessToken($creds, forceRefresh: true);
+            $endpoint = rtrim($creds['endpoint'] ?: 'https://sellingpartnerapi-eu.amazon.com', '/');
+
+            $response = $this->spRequest($token)
+                ->get("{$endpoint}/sellers/v1/marketplaceParticipations");
+
+            if (! $response->successful()) {
+                return [
+                    'ok' => false,
+                    'message' => 'SP-API error ('.$response->status().'): '.$this->extractErrorMessage($response->json()),
+                ];
+            }
+
+            $count = count((array) $response->json('payload', []));
+
+            return [
+                'ok' => true,
+                'message' => "Connected to Amazon SP-API ({$count} marketplace participation(s) found).",
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'ok' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $creds
+     * @return list<SyncedMarketplaceProductData>
+     */
+    public function fetchProducts(array $creds): array
+    {
+        $token = $this->getAccessToken($creds);
+        $endpoint = rtrim($creds['endpoint'] ?: 'https://sellingpartnerapi-eu.amazon.com', '/');
+        $marketplaceId = $creds['marketplace_id'] ?: 'A21TJRUUN4KGV';
+
+        $createReport = $this->spRequest($token)->post("{$endpoint}/reports/2021-06-30/reports", [
+            'reportType' => 'GET_MERCHANT_LISTINGS_ALL_DATA',
+            'marketplaceIds' => [$marketplaceId],
+        ]);
+
+        if (! $createReport->successful()) {
+            throw new RuntimeException('Failed to request Amazon listings report: '.$this->extractErrorMessage($createReport->json()));
+        }
+
+        $reportId = (string) $createReport->json('reportId', '');
+        if ($reportId === '') {
+            throw new RuntimeException('Amazon SP-API did not return a reportId.');
+        }
+
+        $reportDocumentId = $this->waitForReportDocument($token, $endpoint, $reportId);
+        $docResponse = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/documents/{$reportDocumentId}");
+
+        if (! $docResponse->successful()) {
+            throw new RuntimeException('Failed to fetch Amazon report document metadata.');
+        }
+
+        $downloadUrl = (string) $docResponse->json('url', '');
+        if ($downloadUrl === '') {
+            throw new RuntimeException('Amazon report document URL was empty.');
+        }
+
+        $rawResponse = Http::timeout(60)->get($downloadUrl);
+        if (! $rawResponse->successful()) {
+            throw new RuntimeException('Failed to download Amazon listings report.');
+        }
+
+        $body = $rawResponse->body();
+        if (strtoupper((string) $docResponse->json('compressionAlgorithm', '')) === 'GZIP') {
+            $decoded = @gzdecode($body);
+            if ($decoded !== false) {
+                $body = $decoded;
+            }
+        }
+
+        return $this->parseListingsTsv($body, $marketplaceId, $token, $endpoint);
+    }
+
+    /**
+     * @param  array<string, string>  $creds
+     */
+    public function getAccessToken(array $creds, bool $forceRefresh = false): string
+    {
+        $clientId = trim((string) ($creds['client_id'] ?? ''));
+        $clientSecret = trim((string) ($creds['client_secret'] ?? ''));
+        $refreshToken = trim((string) ($creds['refresh_token'] ?? ''));
+
+        if ($clientId === '' || $clientSecret === '' || $refreshToken === '') {
+            throw new RuntimeException('Amazon SP-API credentials are incomplete.');
+        }
+
+        $cacheKey = 'amazon_sp_lwa_token_'.sha1($clientId.'|'.$refreshToken);
+        if (! $forceRefresh && Cache::has($cacheKey)) {
+            return (string) Cache::get($cacheKey);
+        }
+
+        $response = Http::asForm()
+            ->timeout(20)
+            ->post('https://api.amazon.com/auth/o2/token', [
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $refreshToken,
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+            ]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Amazon LWA token error: '.$this->extractErrorMessage($response->json()));
+        }
+
+        $token = (string) $response->json('access_token', '');
+        if ($token === '') {
+            throw new RuntimeException('Amazon LWA did not return an access_token.');
+        }
+
+        $expiresIn = max(300, (int) $response->json('expires_in', 3600) - 300);
+        Cache::put($cacheKey, $token, $expiresIn);
+
+        return $token;
+    }
+
+    private function waitForReportDocument(string $token, string $endpoint, string $reportId): string
+    {
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $statusRes = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/reports/{$reportId}");
+            if (! $statusRes->successful()) {
+                throw new RuntimeException('Failed to poll Amazon report status.');
+            }
+
+            $status = strtoupper((string) $statusRes->json('processingStatus', ''));
+            if ($status === 'DONE') {
+                $docId = (string) $statusRes->json('reportDocumentId', '');
+                if ($docId === '') {
+                    throw new RuntimeException('Amazon report finished without a reportDocumentId.');
+                }
+
+                return $docId;
+            }
+
+            if (in_array($status, ['CANCELLED', 'FATAL'], true)) {
+                throw new RuntimeException("Amazon report processing failed with status: {$status}");
+            }
+
+            if (! app()->runningUnitTests()) {
+                sleep(3);
+            }
+        }
+
+        throw new RuntimeException('Timed out waiting for Amazon listings report.');
+    }
+
+    /**
+     * @return list<SyncedMarketplaceProductData>
+     */
+    private function parseListingsTsv(string $tsv, string $marketplaceId, string $token, string $endpoint): array
+    {
+        $lines = preg_split("/\r\n|\n|\r/", trim($tsv)) ?: [];
+        if (count($lines) < 2) {
+            return [];
+        }
+
+        $headers = array_map(
+            static fn (string $h): string => strtolower(trim($h)),
+            explode("\t", array_shift($lines))
+        );
+
+        $domain = $marketplaceId === 'ATVPDKIKX0DER' ? 'www.amazon.com' : 'www.amazon.in';
+        $items = [];
+        $seenAsins = [];
+
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+
+            $cols = explode("\t", $line);
+            $row = [];
+            foreach ($headers as $idx => $key) {
+                $row[$key] = trim((string) ($cols[$idx] ?? ''));
+            }
+
+            $asin = $row['asin1'] ?? ($row['product-id'] ?? '');
+            $sku = $row['seller-sku'] ?? $asin;
+            $name = $row['item-name'] ?? '';
+            $status = strtolower($row['status'] ?? 'active');
+
+            if ($asin === '' || $name === '' || $status === 'inactive' || isset($seenAsins[$asin])) {
+                continue;
+            }
+
+            $seenAsins[$asin] = true;
+            $description = ($row['item-description'] ?? '') !== '' ? $row['item-description'] : null;
+            $thumbnail = ($row['image-url'] ?? '') !== '' ? $row['image-url'] : null;
+            $gallery = $thumbnail ? [$thumbnail] : [];
+            $highlights = [];
+
+            if (count($items) < 50) {
+                $catalog = $this->fetchCatalogDetails($token, $endpoint, $marketplaceId, $asin);
+                if ($catalog['description'] !== null) {
+                    $description = $catalog['description'];
+                }
+                if ($catalog['highlights'] !== []) {
+                    $highlights = $catalog['highlights'];
+                }
+                if ($catalog['images'] !== []) {
+                    $gallery = $catalog['images'];
+                    $thumbnail = $gallery[0];
+                }
+            }
+
+            $items[] = new SyncedMarketplaceProductData(
+                platform: 'AMAZON',
+                sku: $sku,
+                externalId: $asin,
+                name: $name,
+                shortDescription: $description ? mb_substr(strip_tags($description), 0, 220) : null,
+                description: $description,
+                highlights: $highlights,
+                marketplaceUrl: "https://{$domain}/dp/{$asin}",
+                thumbnailUrl: $thumbnail,
+                galleryUrls: $gallery,
+            );
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array{description: ?string, highlights: list<string>, images: list<string>}
+     */
+    private function fetchCatalogDetails(string $token, string $endpoint, string $marketplaceId, string $asin): array
+    {
+        try {
+            $res = $this->spRequest($token)->get("{$endpoint}/catalog/2022-04-01/items/{$asin}", [
+                'marketplaceIds' => $marketplaceId,
+                'includedData' => 'attributes,images',
+            ]);
+
+            if (! $res->successful()) {
+                return ['description' => null, 'highlights' => [], 'images' => []];
+            }
+
+            $bullets = [];
+            foreach ((array) $res->json('attributes.bullet_point', []) as $bullet) {
+                $val = trim((string) ($bullet['value'] ?? ''));
+                if ($val !== '') {
+                    $bullets[] = $val;
+                }
+            }
+
+            $desc = null;
+            $descEntries = (array) $res->json('attributes.product_description', []);
+            if ($descEntries !== []) {
+                $candidate = trim((string) ($descEntries[0]['value'] ?? ''));
+                $desc = $candidate !== '' ? $candidate : null;
+            }
+
+            $images = [];
+            foreach ((array) $res->json('images', []) as $group) {
+                foreach ((array) ($group['images'] ?? []) as $img) {
+                    $link = trim((string) ($img['link'] ?? ''));
+                    $variant = strtoupper((string) ($img['variant'] ?? ''));
+                    if ($link !== '' && ($variant === 'MAIN' || str_starts_with($variant, 'PT'))) {
+                        $images[] = $link;
+                    }
+                }
+            }
+
+            return [
+                'description' => $desc,
+                'highlights' => array_slice(array_values(array_unique($bullets)), 0, 8),
+                'images' => array_slice(array_values(array_unique($images)), 0, 6),
+            ];
+        } catch (\Throwable) {
+            return ['description' => null, 'highlights' => [], 'images' => []];
+        }
+    }
+
+    private function spRequest(string $token): PendingRequest
+    {
+        return Http::withHeaders([
+            'x-amz-access-token' => $token,
+            'Accept' => 'application/json',
+        ])->timeout(30);
+    }
+
+    private function extractErrorMessage(mixed $json): string
+    {
+        if (! is_array($json)) {
+            return 'Unexpected response.';
+        }
+
+        if (isset($json['error_description'])) {
+            return (string) $json['error_description'];
+        }
+
+        if (isset($json['errors'][0]['message'])) {
+            return (string) $json['errors'][0]['message'];
+        }
+
+        return (string) ($json['message'] ?? 'Unknown Amazon SP-API error');
+    }
+}

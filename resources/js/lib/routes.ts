@@ -18,6 +18,10 @@ export const adminRoutes = {
     analytics: () => '/admin/analytics',
     media: () => '/admin/media',
     mediaDelete: (id: string | number) => `/admin/media/${id}`,
+    marketplaceSync: () => '/admin/marketplace-sync',
+    marketplaceSyncUpdate: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}`,
+    marketplaceSyncTest: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/test`,
+    marketplaceSyncRun: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/sync`,
     settings: () => '/admin/settings',
 } as const;
 
@@ -40,6 +44,7 @@ export function getAdminPageTitle(pathname: string): string {
     if (pathname.startsWith('/admin/sitemaps')) return 'Sitemap Manager';
     if (pathname.startsWith('/admin/analytics')) return 'Redirect Analytics';
     if (pathname.startsWith('/admin/media')) return 'Local Media Storage';
+    if (pathname.startsWith('/admin/marketplace-sync')) return 'Marketplace Sync';
     if (pathname.startsWith('/admin/settings')) return 'Site & Robots Settings';
     return 'Dashboard';
 }

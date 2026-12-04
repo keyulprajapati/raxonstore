@@ -6,6 +6,7 @@ import {
     LayoutDashboard,
     Map,
     Package,
+    RefreshCw,
     Settings,
     type LucideIcon,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     {
         label: 'System',
         items: [
+            { title: 'Marketplace Sync', href: '/admin/marketplace-sync', icon: RefreshCw },
             { title: 'Media Storage', href: '/admin/media', icon: HardDrive },
             { title: 'Settings', href: '/admin/settings', icon: Settings },
         ],

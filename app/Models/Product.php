@@ -24,6 +24,8 @@ class Product extends Model
         'name',
         'slug',
         'sku',
+        'amazon_asin',
+        'flipkart_fsn',
         'short_description',
         'description',
         'highlights',

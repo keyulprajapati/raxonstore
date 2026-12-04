@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MarketplaceSyncController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SeoController;
@@ -70,6 +71,7 @@ Route::prefix('admin')
         Route::get('/sitemaps', [SitemapController::class, 'index'])->name('sitemaps.index');
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+        Route::get('/marketplace-sync', [MarketplaceSyncController::class, 'index'])->name('marketplace-sync.index');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 
         // Mutations restricted to OWNER and ADMIN (matching requireRole(["OWNER", "ADMIN"]))
@@ -95,5 +97,9 @@ Route::prefix('admin')
             Route::delete('/media/{asset}', [MediaController::class, 'destroy'])->name('media.destroy');
 
             Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+            Route::put('/marketplace-sync/{platform}', [MarketplaceSyncController::class, 'update'])->name('marketplace-sync.update');
+            Route::post('/marketplace-sync/{platform}/test', [MarketplaceSyncController::class, 'test'])->name('marketplace-sync.test');
+            Route::post('/marketplace-sync/{platform}/sync', [MarketplaceSyncController::class, 'sync'])->name('marketplace-sync.sync');
         });
     });
