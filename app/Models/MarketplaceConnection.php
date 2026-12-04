@@ -77,8 +77,7 @@ class MarketplaceConnection extends Model
         return match ($this->platform) {
             'AMAZON' => $creds['client_id'] !== ''
                 && $creds['client_secret'] !== ''
-                && $creds['refresh_token'] !== ''
-                && $creds['seller_id'] !== '',
+                && $creds['refresh_token'] !== '',
             'FLIPKART' => $creds['app_id'] !== ''
                 && $creds['app_secret'] !== '',
             default => false,
