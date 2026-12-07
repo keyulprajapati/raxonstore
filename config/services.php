@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'amazon_sp' => [
+        'env' => env('AMAZON_SP_ENV', 'production'),
+        'production_endpoint' => env('AMAZON_SP_PRODUCTION_ENDPOINT', 'https://sellingpartnerapi-eu.amazon.com'),
+        'sandbox_endpoint' => env('AMAZON_SP_SANDBOX_ENDPOINT', 'https://sandbox.sellingpartnerapi-eu.amazon.com'),
+    ],
+
 ];

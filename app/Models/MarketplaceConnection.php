@@ -42,6 +42,11 @@ class MarketplaceConnection extends Model
     {
         $stored = is_array($this->credentials) ? $this->credentials : [];
 
+        $amazonEnv = strtolower((string) config('services.amazon_sp.env', 'production'));
+        $defaultAmazonEndpoint = $amazonEnv === 'sandbox'
+            ? (string) config('services.amazon_sp.sandbox_endpoint', 'https://sandbox.sellingpartnerapi-eu.amazon.com')
+            : (string) config('services.amazon_sp.production_endpoint', 'https://sellingpartnerapi-eu.amazon.com');
+
         $defaults = match ($this->platform) {
             'AMAZON' => [
                 'client_id' => '',
@@ -49,7 +54,7 @@ class MarketplaceConnection extends Model
                 'refresh_token' => '',
                 'seller_id' => '',
                 'marketplace_id' => 'A21TJRUUN4KGV',
-                'endpoint' => 'https://sellingpartnerapi-eu.amazon.com',
+                'endpoint' => $defaultAmazonEndpoint,
             ],
             'FLIPKART' => [
                 'app_id' => '',

@@ -224,7 +224,33 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">SP-API Endpoint</Label>
+                                <div className="flex items-center justify-between gap-2">
+                                    <Label className="text-xs font-medium">SP-API Endpoint</Label>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => form.setData('endpoint', 'https://sellingpartnerapi-eu.amazon.com')}
+                                            className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                                !form.data.endpoint.includes('sandbox.')
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-secondary text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            Production
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => form.setData('endpoint', 'https://sandbox.sellingpartnerapi-eu.amazon.com')}
+                                            className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                                form.data.endpoint.includes('sandbox.')
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-secondary text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            Sandbox
+                                        </button>
+                                    </div>
+                                </div>
                                 <Input
                                     value={form.data.endpoint}
                                     onChange={(e) => form.setData('endpoint', e.target.value)}
