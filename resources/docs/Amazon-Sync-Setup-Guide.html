@@ -187,7 +187,7 @@ code{font:14px ui-monospace,Consolas,monospace;background:var(--sage);padding:1p
           <li>Click <b>Save and exit</b>.</li>
         </ol>
         <p>This is the permission that lets the website read your product list, titles, images and descriptions. Without it, Amazon answers "Access to requested resource is denied", which is the error your website showed so far.</p>
-        <div class="note"><b>Can't tick it?</b> If Product Listing is greyed out, open your <b>Developer Profile</b>, add the <b>Product Listing</b> role there and submit. Amazon reviews this, which can take a few days. Come back to this step once it's approved.</div>
+        <div class="note"><b>Sandbox vs. Production:</b> If you see a yellow banner saying <i>"Sandbox apps have access to all static sandbox APIs"</i>, your app is still in <b>Sandbox</b> mode. Sandbox only works for <b>Test</b> — it cannot fetch your real Amazon.in products. Open your <b>Developer Profile</b>, request <b>Product Listing</b> (and <b>Inventory and Order Tracking</b> / <b>Selling Partner Insights</b>), submit for Production review, and wait for Amazon's approval email. Once approved, come back and generate a fresh Refresh Token (Step 3).</div>
       </div>
       <figure class="shot">
         <div class="mock">
@@ -304,12 +304,13 @@ code{font:14px ui-monospace,Consolas,monospace;background:var(--sage);padding:1p
         <ol>
           <li><b>(1) LWA Client ID</b>: paste the Client identifier.</li>
           <li><b>(2) LWA Client Secret</b>: paste the Client secret.</li>
-          <li><b>(3) LWA Refresh Token</b>: paste the new refresh token from step 3.</li>
+          <li><b>(3) LWA Refresh Token</b>: paste the new Production refresh token from step 3.</li>
+          <li><b>Seller / Merchant ID</b> (optional): found in Seller Central → <b>Settings ⚙ → Account Info → Your Merchant Token</b>.</li>
+          <li><b>SP-API Endpoint</b>: click the <b>Production</b> button (<code>https://sellingpartnerapi-eu.amazon.com</code>) once Production is approved. Leave <b>Marketplace ID</b> as <code>A21TJRUUN4KGV</code>.</li>
           <li>Click <b>(4) Save</b>. The Test and Sync Now buttons now light up.</li>
           <li>Click <b>(5) Test</b>. You should see a green "Connected to Amazon SP-API" message.</li>
           <li>Click <b>(6) Sync Now</b> and wait. It can take a few minutes, so don't close the page.</li>
         </ol>
-        <p>Leave <b>Marketplace ID</b> (<code>A21TJRUUN4KGV</code>) and <b>SP-API Endpoint</b> as they are. They are already correct for Amazon.in. <b>Seller / Merchant ID</b> can stay empty.</p>
         <div class="note">New products arrive as <b>Draft</b>, so nothing goes live by surprise. Check them under <b>Products</b> and publish the ones you want. When the first sync works, you can switch on <b>Enable Auto-Sync</b> to keep them updated daily.</div>
       </div>
       <figure class="shot">
