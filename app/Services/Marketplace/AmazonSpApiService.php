@@ -62,7 +62,15 @@ class AmazonSpApiService
         ]);
 
         if (! $createReport->successful()) {
-            throw new RuntimeException('Failed to request Amazon listings report: '.$this->extractErrorMessage($createReport->json()));
+            $detail = $this->extractErrorMessage($createReport->json());
+            if (str_contains($endpoint, 'sandbox.')) {
+                throw new RuntimeException(
+                    "Amazon Static Sandbox does not support live product listing reports ({$detail}). "
+                    .'Test Connection works in Sandbox, and live product sync requires Production SP-API access.'
+                );
+            }
+
+            throw new RuntimeException('Failed to request Amazon listings report: '.$detail);
         }
 
         $reportId = (string) $createReport->json('reportId', '');
