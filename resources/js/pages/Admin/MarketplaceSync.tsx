@@ -298,14 +298,8 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
 
 const AMAZON_GUIDES = [
     {
-        title: 'Check your Amazon app and send new keys',
-        description: 'For the store owner: check the Seller Central India app, create fresh keys with Product Listing, and send them safely.',
-        open: adminRoutes.amazonKeysGuide(),
-        pdf: adminRoutes.amazonKeysGuidePdf(),
-    },
-    {
-        title: 'Amazon setup guide (self-serve)',
-        description: 'For the store owner: set up the app in Seller Central, then paste the 3 keys into this page themselves.',
+        title: 'Amazon Production Setup Guide',
+        description: 'Step-by-step guide to approve Production SP-API roles, generate fresh keys in Seller Central, and sync live Amazon.in products.',
         open: adminRoutes.amazonSyncGuide(),
         pdf: adminRoutes.amazonSyncGuidePdf(),
     },
