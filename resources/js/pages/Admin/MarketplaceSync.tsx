@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { CheckCircle2, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, Download, ExternalLink, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { usePermissions } from '@/hooks/use-permissions';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { formatShortDateTime } from '@/lib/formatters';
 import { adminRoutes } from '@/lib/routes';
@@ -321,6 +322,58 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
     );
 }
 
+const AMAZON_GUIDES = [
+    {
+        title: 'Check your Amazon app and send new keys',
+        description: 'For the store owner: check the Seller Central India app, create fresh keys with Product Listing, and send them safely.',
+        open: adminRoutes.amazonKeysGuide(),
+        pdf: adminRoutes.amazonKeysGuidePdf(),
+    },
+    {
+        title: 'Amazon setup guide (self-serve)',
+        description: 'For the store owner: set up the app in Seller Central, then paste the 3 keys into this page themselves.',
+        open: adminRoutes.amazonSyncGuide(),
+        pdf: adminRoutes.amazonSyncGuidePdf(),
+    },
+];
+
+/** Visible to OWNER/ADMIN only; the guide routes enforce the same roles server-side. */
+function AmazonGuideCard() {
+    return (
+        <Card className="border-border shadow-none">
+            <CardContent className="divide-y divide-border p-0">
+                {AMAZON_GUIDES.map((guide) => (
+                    <div key={guide.open} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
+                                <BookOpen className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <p className="font-heading text-base font-semibold">{guide.title}</p>
+                                <p className="text-sm text-muted-foreground">{guide.description}</p>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2 sm:shrink-0">
+                            <Button asChild size="sm" className="h-9 text-sm">
+                                <a href={guide.open} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="mr-1.5 h-4 w-4" />
+                                    Open guide
+                                </a>
+                            </Button>
+                            <Button asChild variant="outline" size="sm" className="h-9 text-sm">
+                                <a href={guide.pdf}>
+                                    <Download className="mr-1.5 h-4 w-4" />
+                                    Download PDF
+                                </a>
+                            </Button>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function MarketplaceSync({
     connections,
     logs,
@@ -328,9 +381,13 @@ export default function MarketplaceSync({
     connections: ConnectionItem[];
     logs: SyncLogItem[];
 }) {
+    const { canManage } = usePermissions();
+
     return (
         <AdminLayout title="Marketplace Sync">
             <div className="space-y-5">
+                {canManage ? <AmazonGuideCard /> : null}
+
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                     {connections.map((conn) => (
                         <ConnectionCard key={conn.platform} connection={conn} />

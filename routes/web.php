@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GuideController;
 use App\Http\Controllers\Admin\MarketplaceSyncController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProductController;
@@ -101,5 +102,11 @@ Route::prefix('admin')
             Route::put('/marketplace-sync/{platform}', [MarketplaceSyncController::class, 'update'])->name('marketplace-sync.update');
             Route::post('/marketplace-sync/{platform}/test', [MarketplaceSyncController::class, 'test'])->name('marketplace-sync.test');
             Route::post('/marketplace-sync/{platform}/sync', [MarketplaceSyncController::class, 'sync'])->name('marketplace-sync.sync');
+
+            // Internal setup guides (files in resources/docs, not public)
+            Route::get('/guides/amazon-sync', [GuideController::class, 'amazonSync'])->name('guides.amazon-sync');
+            Route::get('/guides/amazon-sync.pdf', [GuideController::class, 'amazonSyncPdf'])->name('guides.amazon-sync.pdf');
+            Route::get('/guides/amazon-keys', [GuideController::class, 'amazonKeys'])->name('guides.amazon-keys');
+            Route::get('/guides/amazon-keys.pdf', [GuideController::class, 'amazonKeysPdf'])->name('guides.amazon-keys.pdf');
         });
     });

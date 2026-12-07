@@ -22,6 +22,10 @@ export const adminRoutes = {
     marketplaceSyncUpdate: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}`,
     marketplaceSyncTest: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/test`,
     marketplaceSyncRun: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/sync`,
+    amazonSyncGuide: () => '/admin/guides/amazon-sync',
+    amazonSyncGuidePdf: () => '/admin/guides/amazon-sync.pdf',
+    amazonKeysGuide: () => '/admin/guides/amazon-keys',
+    amazonKeysGuidePdf: () => '/admin/guides/amazon-keys.pdf',
     settings: () => '/admin/settings',
 } as const;
 
