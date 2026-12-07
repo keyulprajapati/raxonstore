@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Keys Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm, step by step for a shop owner who is not technical
+   IDEA the quick-start card that comes in an appliance box: a route, then one panel per step
+   PICTURE a route of 7 stops in two zones (Amazon, then Radiant) with the 3 codes carried across
+   COLOUR white ground, Radiant forest green, sage zones, marker yellow for "click here"
+   TYPE Sora for headings, Inter for text
+   LAYOUT title and promise across the top, route full width, then text beside picture per step; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#111111,#eef2ec);--soft:light-dark(#4b5563,#b9c4bb);--forest:light-dark(#1f3d2b,#9cc9a6);--forestbg:light-dark(#1f3d2b,#16281d);--sage:light-dark(#e7eee0,#1b2a20);--line:light-dark(#d9ded6,#2c3a30);--mark:#f5b800;--card:light-dark(#ffffff,#141f18);--warn:light-dark(#fff4d6,#2e2612);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,Segoe UI,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--forestbg);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.top p{color:#dfe9e0;font-size:18px;max-width:52ch}
+.brand{font:700 15px/1 Sora,sans-serif;letter-spacing:.18em;margin-bottom:22px;display:inline-block;border-left:2px solid #fff;border-top:2px solid #fff;padding:6px 0 0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:14px}
+.fact b{display:block;font:700 26px/1.1 Sora,sans-serif;color:#fff}
+.fact span{font-size:14px;color:#cfdcd1}
+/* route */
+.route{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr) minmax(0,1.3fr);gap:10px;margin-top:6px}
+.zone{border-radius:16px;padding:16px 14px 18px;position:relative}
+.zone.az{background:var(--sage)}
+.zone.ra{background:var(--forestbg);color:#fff}
+.zone.end{background:var(--mark);color:#111;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700}
+.zone h3{font-size:16px;margin-bottom:12px}
+.stops{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.stop{background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font-size:14px;line-height:1.35;border:1px solid var(--line)}
+.ra .stop{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mark);color:#111;font:800 14px/1 Inter,sans-serif;margin-bottom:6px}
+.carry{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--soft)}
+.chip{background:var(--card);border:1px dashed var(--forest);border-radius:999px;padding:4px 12px;color:var(--forest);font-weight:600;white-space:nowrap}
+.legend{font-size:13px;color:var(--soft);margin-top:10px}
+/* steps */
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);padding:clamp(24px,3.5vw,40px) 0;border-top:1px solid var(--line);break-inside:avoid;page-break-inside:avoid}
+.step:first-of-type{border-top:0}
+.step .big{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mark);color:#111;font:800 20px/1 Sora,sans-serif;margin-bottom:12px}
+.step ol,.step ul{padding-left:20px;margin:0 0 12px}
+.step li{margin-bottom:6px}
+.where{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.where.az{background:var(--sage);color:var(--forest)}
+.where.ra{background:var(--forestbg);color:#fff}
+.note{background:var(--warn);border-radius:10px;padding:12px 14px;font-size:15px;margin-top:8px}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.shot figcaption{font-size:13px;color:var(--soft);margin-top:8px}
+kbd{font:600 14px Inter,sans-serif;background:var(--sage);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--sage);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+/* drawn mock screens (simplified, not real screenshots) */
+.mock{background:#f3f4f6;border:1px solid #cfd4da;border-radius:12px;overflow:hidden;color:#111;font-size:14px;line-height:1.4}
+.mock .bar{background:#232f3e;color:#fff;padding:9px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.mock .bar span{opacity:.75;font-weight:400}
+.mock .body{padding:16px;display:grid;gap:10px}
+.mrow{background:#fff;border:1px solid #d5dbe1;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mrow small{color:#555;display:block}
+.btn{border:1px solid #a9b1ba;background:#fff;border-radius:7px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.btn.y{background:#ffd814;border-color:#c9a500}
+.menu{background:#fff;border:1px solid #d5dbe1;border-radius:8px;padding:4px}
+.menu .hl{margin:4px 2px}
+.menu div{padding:8px 12px;border-top:1px solid #eceff2}
+.menu div:first-child{border-top:0;font-weight:700;background:#f8f9fa}
+.hl{outline:3px solid var(--mark);outline-offset:2px;border-radius:7px;position:relative}
+.hl::after{content:attr(data-n);position:absolute;right:-12px;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#111;font:800 13px/26px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px}
+.box{width:18px;height:18px;border:2px solid #8a939c;border-radius:4px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800}
+.box.on{background:#1f3d2b;border-color:#1f3d2b;color:#fff}
+.secret{font-family:ui-monospace,Consolas,monospace;background:#f8f9fa;border:1px solid #d5dbe1;border-radius:6px;padding:6px 8px;overflow-wrap:anywhere;flex:1 1 180px}
+/* messages table */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:10px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-family:ui-monospace,Consolas,monospace;font-size:14px;width:40%;overflow-wrap:anywhere}
+.ok{color:var(--forest);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
+.panel{background:var(--sage);border-radius:14px;padding:20px}
+.panel.dark{background:var(--forestbg);color:#fff}
+.panel.dark p,.panel.dark li{color:#dfe9e0}
+.foot{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.route{grid-template-columns:minmax(0,1fr)}.zone.end{padding:14px}}
+@media(max-width:760px){.top .wrap,.step,.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.stops{grid-auto-flow:row}}
+@media(max-width:600px){.tbl thead{display:none}.tbl tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:4px 0;width:auto!important}.tbl td::before{content:attr(data-l);display:block;font:600 12px Inter,sans-serif;color:var(--soft);margin-bottom:2px}.fact b{font-size:20px}}
+@media print{body{font-size:12.5pt}.band{padding:18px 24px}.step{padding:18px 0}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.dot{width:18px;height:18px;border:2px solid #8a939c;border-radius:50%;flex:none}
+.dot.on{border:6px solid #1f3d2b}
+.chk{align-items:flex-start}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.ticks li:first-child{border-top:0}
+.ticks .box{margin-top:3px;background:#fff}
+.tbl.plain td:first-child{font:600 15px/1.5 Inter,system-ui,sans-serif;width:auto}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <span class="brand">RADIANT</span>
+      <h1>Check your Amazon app and send us new keys</h1>
+    </div>
+    <div>
+      <p>Amazon gave us a login token with your current keys, then refused it when we asked for your products. This happens when the keys were not made as a Seller Central app that your store has approved. These steps check that, fix it, and create fresh keys.</p>
+      <div class="facts">
+        <div class="fact"><b>20 min</b><span>plus Amazon's approval, if needed</span></div>
+        <div class="fact"><b>3 keys</b><span>to send us</span></div>
+        <div class="fact"><b>0</b><span>passwords or OTPs needed</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What we need back from you</h2>
+    <div class="route" role="img" aria-label="Check the account in Seller Central India, fix the app, create keys, then send them safely">
+      <div class="zone az">
+        <h3>Check and fix in Seller Central India</h3>
+        <div class="stops">
+          <div class="stop"><span class="n">1</span><br>Sign in to the India account</div>
+          <div class="stop"><span class="n">2</span><br>Open Develop Apps</div>
+          <div class="stop"><span class="n">3</span><br>Developer profile approved</div>
+          <div class="stop"><span class="n">4</span><br>App is SP API with Product Listing</div>
+        </div>
+      </div>
+      <div class="zone ra">
+        <h3>Create and send</h3>
+        <div class="stops">
+          <div class="stop"><span class="n">5</span><br>Authorize, copy refresh token</div>
+          <div class="stop"><span class="n">6</span><br>Copy client ID and secret</div>
+          <div class="stop"><span class="n">7</span><br>Send by one-time link</div>
+        </div>
+      </div>
+      <div class="zone end">We connect your products</div>
+    </div>
+    <div class="carry">Send us these 3 keys:
+      <span class="chip">Client identifier</span><span class="chip">Client secret</span><span class="chip">Refresh token</span>
+    </div>
+    <p class="legend">Amazon pictures in this guide are simplified drawings, so your screen may look a little different.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+
+    <article class="step">
+      <div>
+        <span class="big">1</span>
+        <h3>Sign in to Seller Central India <span class="where az">Amazon</span></h3>
+        <ol>
+          <li>Go to <b>sellercentral.amazon.in</b>.</li>
+          <li>Sign in with the <b>main account</b> of the store that sells your Radiant products. Don't use a staff user or another country's account.</li>
+        </ol>
+        <div class="note"><b>Important:</b> do every step in this one account. Keys made in a different account or country cannot read this store's products. That is one of the most common causes of the error we saw.</div>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">sellercentral.amazon.in <span>Sign in</span></div>
+          <div class="body">
+            <div class="mrow"><div><b>Account</b><small>Your store's main sign-in email</small></div><span class="btn">India</span></div>
+            <div class="mrow"><div><b>Store</b><small>The store that sells Radiant products</small></div><span class="btn hl" data-n="1">Amazon.in</span></div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing. Check the marketplace shows India / Amazon.in.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">2</span>
+        <h3>Open Develop Apps <span class="where az">Amazon</span></h3>
+        <ol>
+          <li>Open the menu <kbd>☰</kbd> at the top left.</li>
+          <li>Click <b>Apps and Services</b>, then <b>Develop Apps</b>.</li>
+        </ol>
+        <div class="note"><b>Wrong place to look:</b> keys from the <b>developer.amazon.com</b> "Login with Amazon" website look the same, since they also start with <code>amzn1.application-oa2-client.</code>, but they <b>do not work</b> for products. Only keys from <b>Develop Apps</b> inside Seller Central work.</div>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">Seller Central <span>Menu</span></div>
+          <div class="body">
+            <div class="menu">
+              <div>Apps and Services</div>
+              <div>Discover Apps</div>
+              <div>Manage Your Apps</div>
+              <div class="hl" data-n="2">Develop Apps</div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing of the Seller Central menu.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">3</span>
+        <h3>Check your developer profile is approved <span class="where az">Amazon</span></h3>
+        <p><b>If you see your list of apps</b>, your profile is approved. Go to step 4.</p>
+        <p><b>If Amazon asks you to fill in a Developer Profile</b>, do this once:</p>
+        <ol>
+          <li>Choose <b>Private Developer</b>: "I build application(s) to integrate my own company with Amazon Services APIs".</li>
+          <li>Fill in your company name and contact details.</li>
+          <li>Under data access / roles, tick <b>Product Listing</b>. We also recommend ticking <b>Selling Partner Insights</b>.</li>
+          <li>Answer the security questions honestly and submit.</li>
+          <li>Wait for Amazon's email saying the profile is approved. This can take a few days.</li>
+        </ol>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">Developer Profile <span>Register</span></div>
+          <div class="body">
+            <div class="mrow" style="display:block">
+              <b>What kind of developer are you?</b>
+              <div class="chk hl" data-n="3"><span class="dot on"></span> Private Developer: I build application(s) to integrate my own company with Amazon Services APIs</div>
+              <div class="chk"><span class="dot"></span> Public Developer: I build applications for other companies</div>
+            </div>
+            <div class="mrow" style="display:block">
+              <b>Roles</b>
+              <div class="chk hl" data-n="3"><span class="box on">✓</span> Product Listing</div>
+              <div class="chk"><span class="box on">✓</span> Selling Partner Insights</div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing. Pick Private Developer, not Public.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">4</span>
+        <h3>Check the app: type SP API, with Product Listing <span class="where az">Amazon</span></h3>
+        <p><b>If an app is already listed</b>, click <b>Edit App</b> and check:</p>
+        <ul>
+          <li><b>API Type</b> is <b>SP API</b>.</li>
+          <li>Under <b>Roles</b>, <b>Product Listing</b> is ticked. Tick it if not, then click <b>Save and exit</b>.</li>
+        </ul>
+        <p><b>If no app is listed</b>, click <b>Add new app client</b>:</p>
+        <ul>
+          <li>App name: <b>Radiant Store Website API</b></li>
+          <li>API Type: <b>SP API</b></li>
+          <li>Roles: tick <b>Product Listing</b></li>
+          <li>Click <b>Save and exit</b>.</li>
+        </ul>
+        <div class="note"><b>Product Listing greyed out?</b> Add it to your Developer Profile first (step 3) and wait for approval.</div>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">Edit App <span>Radiant Store Website API</span></div>
+          <div class="body">
+            <div class="mrow"><div><b>API Type</b></div><span class="btn hl" data-n="4">SP API</span></div>
+            <div class="mrow" style="display:block">
+              <b>Roles</b>
+              <div class="chk hl" data-n="4"><span class="box on">✓</span> Product Listing</div>
+              <div class="chk"><span class="box on">✓</span> Selling Partner Insights</div>
+              <div class="chk"><span class="box"></span> Pricing</div>
+            </div>
+            <div style="text-align:right"><span class="btn y">Save and exit</span></div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing of the app settings.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">5</span>
+        <h3>Authorize the app and copy a new refresh token <span class="where az">Amazon</span></h3>
+        <ol>
+          <li>In the app list, click the small arrow beside <b>Edit App</b> and choose <b>Authorize</b>.</li>
+          <li>Click <b>Authorize app</b>.</li>
+          <li>Copy the <b>Refresh token</b>. It starts with <code>Atzr|</code>.</li>
+        </ol>
+        <div class="note"><b>Always make a new one.</b> A refresh token remembers the permissions from the moment it was made. Any token made before step 4 will not work, so please send only the new one.</div>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">Develop Apps <span>Your apps</span></div>
+          <div class="body">
+            <div class="mrow">
+              <div><b>Radiant Store Website API</b><small>API Type: SP API</small></div>
+              <div style="display:flex;gap:6px"><span class="btn">Edit App</span><span class="btn hl" data-n="5">▾ Authorize</span></div>
+            </div>
+            <div class="mrow">
+              <div style="flex:1 1 100%"><b>Refresh token</b><small>Shown after you click Authorize app</small></div>
+              <span class="secret">Atzr|IwEBI••••••••••••••••</span>
+              <span class="btn y hl" data-n="5">Copy</span>
+            </div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing of the authorize screen.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">6</span>
+        <h3>Copy the client identifier and client secret <span class="where az">Amazon</span></h3>
+        <ol>
+          <li>In the same app row, under <b>LWA credentials</b>, click <b>View</b>.</li>
+          <li>Copy the <b>Client identifier</b>.</li>
+          <li>Click <b>Show</b> and copy the <b>Client secret</b>.</li>
+        </ol>
+        <p>All 3 keys must come from this <b>same app row</b>. Keys from two different apps do not work together.</p>
+      </div>
+      <figure class="shot">
+        <div class="mock">
+          <div class="bar">LWA credentials <span>Radiant Store Website API</span></div>
+          <div class="body">
+            <div class="mrow">
+              <div style="flex:1 1 100%"><b>Client identifier</b></div>
+              <span class="secret">amzn1.application-oa2-client.••••••••</span>
+              <span class="btn hl" data-n="6">Copy</span>
+            </div>
+            <div class="mrow">
+              <div style="flex:1 1 100%"><b>Client secret</b></div>
+              <span class="secret">••••••••••••••••••••</span>
+              <span class="btn">Show</span><span class="btn hl" data-n="6">Copy</span>
+            </div>
+          </div>
+        </div>
+        <figcaption>Simplified drawing of the LWA credentials window.</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div>
+        <span class="big">7</span>
+        <h3>Send the keys to us safely <span class="where ra">Send</span></h3>
+        <ol>
+          <li>Put the 3 keys into a <b>one-time secret link</b>, for example <b>Bitwarden Send</b> or another password manager's share link. Set it to expire after 1 view or 1 day.</li>
+          <li>Send us the link. Tell us by phone or a separate message that it's ready.</li>
+          <li>Fill in the checklist on the right and send it with the link.</li>
+        </ol>
+        <div class="note"><b>Please don't</b> paste the keys into WhatsApp, SMS, email or a screenshot. We never need your Seller Central password or OTP. If anyone asks for them, say no.</div>
+      </div>
+      <div class="panel" style="align-self:start">
+        <h3>Checklist to send with the keys</h3>
+        <ul class="ticks">
+          <li><span class="box"></span><span>Signed in to <b>sellercentral.amazon.in</b> with the main store account</span></li>
+          <li><span class="box"></span><span>Keys copied from <b>Develop Apps</b>, not from developer.amazon.com</span></li>
+          <li><span class="box"></span><span>Developer profile is <b>approved</b></span></li>
+          <li><span class="box"></span><span>App <b>API Type: SP API</b></span></li>
+          <li><span class="box"></span><span><b>Product Listing</b> role ticked</span></li>
+          <li><span class="box"></span><span>Refresh token made <b>after</b> the role was ticked. Date: ____________</span></li>
+          <li><span class="box"></span><span>All 3 keys from the <b>same app</b></span></li>
+        </ul>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="band" style="background:var(--sage)">
+  <div class="wrap">
+    <h2>What happens next</h2>
+    <table class="tbl plain">
+      <thead><tr><th>We do</th><th>You see</th><th>If it fails</th></tr></thead>
+      <tbody>
+        <tr><td data-l="We do">Test your keys with Amazon</td><td data-l="You see">A message from us within 1 working day</td><td data-l="If it fails">We tell you which step to look at again</td></tr>
+        <tr><td data-l="We do">Save them in your Radiant admin, stored encrypted</td><td data-l="You see">Amazon shows "Configured" in Marketplace Sync</td><td data-l="If it fails">Nothing else to do on your side</td></tr>
+        <tr><td data-l="We do">Run the first product sync</td><td data-l="You see">Your Amazon products as drafts under Products</td><td data-l="If it fails">We check Amazon's reply and tell you what to change</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div class="panel dark">
+      <h3 style="color:#fff">Why the old keys failed</h3>
+      <p>Amazon issued a login token from your current keys, but its product service then said "the access token is revoked, malformed or invalid". In practice this means one of these:</p>
+      <ul>
+        <li>The keys came from developer.amazon.com instead of Seller Central → Develop Apps.</li>
+        <li>The refresh token was made in another account or country, or was later removed.</li>
+        <li>The refresh token was made before the app had the right permission.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Every 6 months</h3>
+      <p>Amazon asks you to renew the <b>Client secret</b> and emails you before it expires. When that happens, make a new secret in Develop Apps (step 6) and send it to us the same way (step 7). The other two keys stay the same.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="foot" style="margin-top:24px">Questions while doing this? Send us a screenshot of the Amazon page you're on, with any keys covered or cropped out.</p>
+  </div>
+</section>
+
+</body>
+</html>

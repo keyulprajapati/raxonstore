@@ -1,0 +1,318 @@
+{
+  "info": {
+    "name": "Amazon SP-API - Radiant Product Sync",
+    "description": "The exact Amazon calls Radiant's Sync Now makes (app/Services/Marketplace/AmazonSpApiService.php). Run 1 to 7 in order. Put keys in the collection variables' CURRENT value column only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get access token (LWA)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "https://api.amazon.com/auth/o2/token"
+        },
+        "description": "Same call as AmazonSpApiService::getAccessToken(). Swaps the refresh token for a 1-hour access token. Saves it into {{access_token}} automatically.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{refresh_token}}"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('LWA returned an access token', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "if (j.access_token) { pm.collectionVariables.set('access_token', j.access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Test connection (marketplace participations)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-amz-access-token",
+            "value": "{{access_token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{endpoint}}/sellers/v1/marketplaceParticipations"
+        },
+        "description": "Same call as the Test button. Passing here does NOT prove the Product Listing role; step 3 does."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Keys work (200)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Request listings report (createReport)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-amz-access-token",
+            "value": "{{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{endpoint}}/reports/2021-06-30/reports"
+        },
+        "description": "First call of Sync Now. Expect 202 + reportId. A 403 here with empty details = Product Listing role missing on the refresh token. Rate limit: about 1 per minute, so don't spam it.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reportType\": \"GET_MERCHANT_LISTINGS_ALL_DATA\",\n  \"marketplaceIds\": [\n    \"{{marketplace_id}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Report accepted (202)', () => pm.response.to.have.status(202));",
+              "const j = pm.response.json();",
+              "if (j.reportId) { pm.collectionVariables.set('report_id', j.reportId); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Check report status (getReport) - repeat until DONE",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-amz-access-token",
+            "value": "{{access_token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{endpoint}}/reports/2021-06-30/reports/{{report_id}}"
+        },
+        "description": "Send again every 15-30 seconds until processingStatus is DONE. IN_QUEUE / IN_PROGRESS = keep waiting. CANCELLED = no listings. FATAL = Amazon failed."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "console.log('processingStatus:', j.processingStatus);",
+              "pm.test('Status: ' + j.processingStatus, () => pm.expect(j.processingStatus).to.eql('DONE'));",
+              "if (j.reportDocumentId) { pm.collectionVariables.set('report_document_id', j.reportDocumentId); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Get report download link (getReportDocument)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-amz-access-token",
+            "value": "{{access_token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{endpoint}}/reports/2021-06-30/documents/{{report_document_id}}"
+        },
+        "description": "Returns a temporary download url (valid about 5 minutes) and maybe compressionAlgorithm: GZIP."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.url) { pm.collectionVariables.set('download_url', j.url); }",
+              "pm.test('Got download url', () => pm.expect(j.url).to.be.a('string'));",
+              "if (j.compressionAlgorithm) { console.log('Compressed:', j.compressionAlgorithm, '- use Send and Download, then unzip'); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Download product list (TSV)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{download_url}}"
+        },
+        "description": "Plain download, no Amazon headers. Body is a tab-separated table: seller-sku, asin1, item-name, status, ... These rows become your products. Copy one asin1 value into the asin variable for step 7."
+      }
+    },
+    {
+      "name": "7. Product details and images (Catalog Items)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-amz-access-token",
+            "value": "{{access_token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{endpoint}}/catalog/2022-04-01/items/{{asin}}?marketplaceIds={{marketplace_id}}&includedData=attributes,images",
+          "query": [
+            {
+              "key": "marketplaceIds",
+              "value": "{{marketplace_id}}"
+            },
+            {
+              "key": "includedData",
+              "value": "attributes,images"
+            }
+          ]
+        },
+        "description": "Called for each product (first 50). Gives bullet_point, product_description and images. Rate limit: about 2 per second."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Catalog item found (200)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_id",
+      "value": "",
+      "type": "string",
+      "description": "Paste in CURRENT value only (keeps it off Postman cloud)"
+    },
+    {
+      "key": "client_secret",
+      "value": "",
+      "type": "string",
+      "description": "Paste in CURRENT value only"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "Paste in CURRENT value only. Starts with Atzr|"
+    },
+    {
+      "key": "marketplace_id",
+      "value": "A21TJRUUN4KGV",
+      "type": "string",
+      "description": "Amazon.in"
+    },
+    {
+      "key": "endpoint",
+      "value": "https://sellingpartnerapi-eu.amazon.com",
+      "type": "string",
+      "description": "EU region (includes India)"
+    },
+    {
+      "key": "asin",
+      "value": "",
+      "type": "string",
+      "description": "Paste one asin1 from the step 6 report"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Filled by step 1"
+    },
+    {
+      "key": "report_id",
+      "value": "",
+      "type": "string",
+      "description": "Filled by step 3"
+    },
+    {
+      "key": "report_document_id",
+      "value": "",
+      "type": "string",
+      "description": "Filled by step 4"
+    },
+    {
+      "key": "download_url",
+      "value": "",
+      "type": "string",
+      "description": "Filled by step 5"
+    }
+  ]
+}
