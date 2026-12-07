@@ -43,9 +43,13 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame('hourly', $conn->auto_sync_frequency);
         $this->assertSame('ACTIVE', $conn->default_import_status);
         $this->assertSame('secret-123', $conn->resolvedCredentials()['client_secret']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.marketplace-sync.sync', 'flipkart'))
+            ->assertNotFound();
     }
 
-    public function test_amazon_and_flipkart_sync_create_and_merge_products_by_sku(): void
+    public function test_amazon_sync_creates_and_updates_products_by_asin_and_sku(): void
     {
         $admin = User::factory()->create(['role' => UserRole::ADMIN]);
 
@@ -61,19 +65,6 @@ final class MarketplaceSyncTest extends TestCase
                 'seller_id' => 'SELLER1',
                 'marketplace_id' => 'A21TJRUUN4KGV',
                 'endpoint' => 'https://sellingpartnerapi-eu.amazon.com',
-            ],
-        ]);
-
-        MarketplaceConnection::query()->create([
-            'platform' => 'FLIPKART',
-            'enabled' => true,
-            'auto_sync_frequency' => 'daily',
-            'default_import_status' => 'DRAFT',
-            'credentials' => [
-                'app_id' => 'fk-app',
-                'app_secret' => 'fk-secret',
-                'base_url' => 'https://api.flipkart.net/sellers',
-                'oauth_url' => 'https://api.flipkart.net/oauth-service/oauth/token',
             ],
         ]);
 
@@ -104,21 +95,6 @@ final class MarketplaceSyncTest extends TestCase
                     ],
                 ]],
             ]),
-            'https://api.flipkart.net/oauth-service/oauth/token*' => Http::response([
-                'access_token' => 'fk-token',
-                'expires_in' => 3600,
-            ]),
-            'https://api.flipkart.net/sellers/v3/listings/search' => Http::response([
-                'listings' => [
-                    [
-                        'skuId' => 'RAD-DESK-01',
-                        'fsn' => 'FSNTEST001',
-                        'productTitle' => 'Radiant Study Desk',
-                        'description' => 'Flipkart listing',
-                        'images' => [['url' => 'https://example.com/fk-desk.jpg']],
-                    ],
-                ],
-            ]),
         ]);
 
         $this->actingAs($admin)
@@ -129,14 +105,5 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame('B09TEST001', $product->amazon_asin);
         $this->assertSame('https://www.amazon.in/dp/B09TEST001', $product->amazon_url);
         $this->assertSame(['Solid pine frame'], $product->highlights);
-
-        $this->actingAs($admin)
-            ->post(route('admin.marketplace-sync.sync', 'flipkart'))
-            ->assertRedirect();
-
-        $product->refresh();
-        $this->assertSame('FSNTEST001', $product->flipkart_fsn);
-        $this->assertSame('https://www.flipkart.com/product/p/itme?pid=FSNTEST001', $product->flipkart_url);
-        $this->assertSame('https://www.amazon.in/dp/B09TEST001', $product->amazon_url);
     }
 }

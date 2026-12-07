@@ -56,12 +56,6 @@ class MarketplaceConnection extends Model
                 'marketplace_id' => 'A21TJRUUN4KGV',
                 'endpoint' => $defaultAmazonEndpoint,
             ],
-            'FLIPKART' => [
-                'app_id' => '',
-                'app_secret' => '',
-                'base_url' => 'https://api.flipkart.net/sellers',
-                'oauth_url' => 'https://api.flipkart.net/oauth-service/oauth/token',
-            ],
             default => [],
         };
 
@@ -83,8 +77,6 @@ class MarketplaceConnection extends Model
             'AMAZON' => $creds['client_id'] !== ''
                 && $creds['client_secret'] !== ''
                 && $creds['refresh_token'] !== '',
-            'FLIPKART' => $creds['app_id'] !== ''
-                && $creds['app_secret'] !== '',
             default => false,
         };
     }

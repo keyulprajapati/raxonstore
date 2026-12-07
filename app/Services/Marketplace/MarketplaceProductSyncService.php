@@ -20,21 +20,18 @@ class MarketplaceProductSyncService
 {
     public function __construct(
         private readonly AmazonSpApiService $amazonService,
-        private readonly FlipkartSellerApiService $flipkartService,
     ) {}
 
     public function ensureConnectionsExist(): void
     {
-        foreach (['AMAZON', 'FLIPKART'] as $platform) {
-            MarketplaceConnection::query()->firstOrCreate(
-                ['platform' => $platform],
-                [
-                    'enabled' => false,
-                    'auto_sync_frequency' => 'daily',
-                    'default_import_status' => 'DRAFT',
-                ]
-            );
-        }
+        MarketplaceConnection::query()->firstOrCreate(
+            ['platform' => 'AMAZON'],
+            [
+                'enabled' => false,
+                'auto_sync_frequency' => 'daily',
+                'default_import_status' => 'DRAFT',
+            ]
+        );
     }
 
     /**
@@ -48,7 +45,6 @@ class MarketplaceProductSyncService
 
         return match ($connection->platform) {
             'AMAZON' => $this->amazonService->testConnection($creds),
-            'FLIPKART' => $this->flipkartService->testConnection($creds),
             default => ['ok' => false, 'message' => 'Unsupported platform.'],
         };
     }
@@ -78,7 +74,6 @@ class MarketplaceProductSyncService
             $creds = $connection->resolvedCredentials();
             $fetched = match ($normalized) {
                 'AMAZON' => $this->amazonService->fetchProducts($creds),
-                'FLIPKART' => $this->flipkartService->fetchProducts($creds),
                 default => throw new \RuntimeException("Unsupported platform: {$normalized}"),
             };
 
@@ -191,13 +186,6 @@ class MarketplaceProductSyncService
             }
         }
 
-        if ($item->platform === 'FLIPKART' && $item->externalId !== '') {
-            $byFsn = Product::query()->where('flipkart_fsn', $item->externalId)->first();
-            if ($byFsn) {
-                return $byFsn;
-            }
-        }
-
         if ($item->sku !== '') {
             return Product::query()->where('sku', $item->sku)->first();
         }
@@ -207,15 +195,10 @@ class MarketplaceProductSyncService
 
     private function updateExistingProduct(Product $product, SyncedMarketplaceProductData $item): void
     {
-        $updates = [];
-
-        if ($item->platform === 'AMAZON') {
-            $updates['amazon_asin'] = $item->externalId;
-            $updates['amazon_url'] = $item->marketplaceUrl;
-        } else {
-            $updates['flipkart_fsn'] = $item->externalId;
-            $updates['flipkart_url'] = $item->marketplaceUrl;
-        }
+        $updates = [
+            'amazon_asin' => $item->externalId,
+            'amazon_url' => $item->marketplaceUrl,
+        ];
 
         if (! $product->thumbnail_url && $item->thumbnailUrl) {
             $updates['thumbnail_url'] = $item->thumbnailUrl;
@@ -257,12 +240,10 @@ class MarketplaceProductSyncService
             'slug' => $slug,
             'sku' => $item->sku !== '' ? $item->sku : null,
             'amazon_asin' => $platform === 'AMAZON' ? $item->externalId : null,
-            'flipkart_fsn' => $platform === 'FLIPKART' ? $item->externalId : null,
             'short_description' => $item->shortDescription,
             'description' => $item->description,
             'highlights' => $item->highlights !== [] ? $item->highlights : null,
             'amazon_url' => $platform === 'AMAZON' ? $item->marketplaceUrl : null,
-            'flipkart_url' => $platform === 'FLIPKART' ? $item->marketplaceUrl : null,
             'thumbnail_url' => $item->thumbnailUrl ?: '/images/placeholder-product.png',
             'status' => $status,
             'is_featured' => false,

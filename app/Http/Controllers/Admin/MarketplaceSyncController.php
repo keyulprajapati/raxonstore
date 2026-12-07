@@ -25,6 +25,7 @@ class MarketplaceSyncController extends Controller
         $this->syncService->ensureConnectionsExist();
 
         $connections = MarketplaceConnection::query()
+            ->where('platform', 'AMAZON')
             ->orderBy('platform')
             ->get()
             ->map(function (MarketplaceConnection $conn): array {
@@ -39,21 +40,14 @@ class MarketplaceSyncController extends Controller
                     'last_synced_at' => $conn->last_synced_at?->toIso8601String(),
                     'last_status' => $conn->last_status,
                     'last_summary' => $conn->last_summary,
-                    'fields' => $conn->platform === 'AMAZON'
-                        ? [
-                            'client_id' => $creds['client_id'] ?? '',
-                            'seller_id' => $creds['seller_id'] ?? '',
-                            'marketplace_id' => $creds['marketplace_id'] ?? 'A21TJRUUN4KGV',
-                            'endpoint' => $creds['endpoint'] ?? 'https://sellingpartnerapi-eu.amazon.com',
-                            'has_client_secret' => ($creds['client_secret'] ?? '') !== '',
-                            'has_refresh_token' => ($creds['refresh_token'] ?? '') !== '',
-                        ]
-                        : [
-                            'app_id' => $creds['app_id'] ?? '',
-                            'base_url' => $creds['base_url'] ?? 'https://api.flipkart.net/sellers',
-                            'oauth_url' => $creds['oauth_url'] ?? 'https://api.flipkart.net/oauth-service/oauth/token',
-                            'has_app_secret' => ($creds['app_secret'] ?? '') !== '',
-                        ],
+                    'fields' => [
+                        'client_id' => $creds['client_id'] ?? '',
+                        'seller_id' => $creds['seller_id'] ?? '',
+                        'marketplace_id' => $creds['marketplace_id'] ?? 'A21TJRUUN4KGV',
+                        'endpoint' => $creds['endpoint'] ?? 'https://sellingpartnerapi-eu.amazon.com',
+                        'has_client_secret' => ($creds['client_secret'] ?? '') !== '',
+                        'has_refresh_token' => ($creds['refresh_token'] ?? '') !== '',
+                    ],
                 ];
             })
             ->values();
@@ -94,28 +88,18 @@ class MarketplaceSyncController extends Controller
             'enabled' => ['required', 'boolean'],
             'auto_sync_frequency' => ['required', Rule::in(MarketplaceConnection::FREQUENCIES)],
             'default_import_status' => ['required', Rule::in(MarketplaceConnection::IMPORT_STATUSES)],
+            'client_id' => ['nullable', 'string', 'max:255'],
+            'client_secret' => ['nullable', 'string', 'max:500'],
+            'refresh_token' => ['nullable', 'string', 'max:2000'],
+            'seller_id' => ['nullable', 'string', 'max:120'],
+            'marketplace_id' => ['nullable', 'string', 'max:64'],
+            'endpoint' => ['nullable', 'url', 'max:255'],
         ];
-
-        if ($normalized === 'AMAZON') {
-            $rules['client_id'] = ['nullable', 'string', 'max:255'];
-            $rules['client_secret'] = ['nullable', 'string', 'max:500'];
-            $rules['refresh_token'] = ['nullable', 'string', 'max:2000'];
-            $rules['seller_id'] = ['nullable', 'string', 'max:120'];
-            $rules['marketplace_id'] = ['nullable', 'string', 'max:64'];
-            $rules['endpoint'] = ['nullable', 'url', 'max:255'];
-        } else {
-            $rules['app_id'] = ['nullable', 'string', 'max:255'];
-            $rules['app_secret'] = ['nullable', 'string', 'max:500'];
-            $rules['base_url'] = ['nullable', 'url', 'max:255'];
-            $rules['oauth_url'] = ['nullable', 'url', 'max:255'];
-        }
 
         $validated = $request->validate($rules);
         $existingCreds = is_array($connection->credentials) ? $connection->credentials : [];
 
-        $credKeys = $normalized === 'AMAZON'
-            ? ['client_id', 'client_secret', 'refresh_token', 'seller_id', 'marketplace_id', 'endpoint']
-            : ['app_id', 'app_secret', 'base_url', 'oauth_url'];
+        $credKeys = ['client_id', 'client_secret', 'refresh_token', 'seller_id', 'marketplace_id', 'endpoint'];
 
         foreach ($credKeys as $key) {
             if (array_key_exists($key, $validated) && is_string($validated[$key]) && trim($validated[$key]) !== '') {
@@ -159,7 +143,7 @@ class MarketplaceSyncController extends Controller
     private function normalizePlatform(string $platform): string
     {
         $upper = strtoupper($platform);
-        abort_unless(in_array($upper, ['AMAZON', 'FLIPKART'], true), 404);
+        abort_unless($upper === 'AMAZON', 404);
 
         return $upper;
     }

@@ -10,21 +10,15 @@ use Illuminate\Console\Command;
 class SyncMarketplaceProductsCommand extends Command
 {
     protected $signature = 'marketplace:sync
-        {--platform=all : Platform to sync (all, amazon, flipkart)}
+        {--platform=amazon : Platform to sync (amazon)}
         {--scheduled : Respect each platform auto_sync_frequency schedule}';
 
-    protected $description = 'Fetch and sync products from Amazon SP-API and Flipkart Seller API';
+    protected $description = 'Fetch and sync products from Amazon SP-API';
 
     public function handle(MarketplaceProductSyncService $syncService): int
     {
-        $platformOption = strtolower((string) $this->option('platform'));
         $respectSchedule = (bool) $this->option('scheduled');
-
-        $platforms = match ($platformOption) {
-            'amazon' => ['AMAZON'],
-            'flipkart' => ['FLIPKART'],
-            default => ['AMAZON', 'FLIPKART'],
-        };
+        $platforms = ['AMAZON'];
 
         $hasFailure = false;
 

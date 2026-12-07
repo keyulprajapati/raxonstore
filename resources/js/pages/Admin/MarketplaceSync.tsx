@@ -14,7 +14,7 @@ import { formatShortDateTime } from '@/lib/formatters';
 import { adminRoutes } from '@/lib/routes';
 
 interface ConnectionItem {
-    platform: 'AMAZON' | 'FLIPKART';
+    platform: 'AMAZON';
     enabled: boolean;
     auto_sync_frequency: 'manual' | 'hourly' | 'daily';
     default_import_status: 'DRAFT' | 'ACTIVE';
@@ -40,7 +40,6 @@ interface SyncLogItem {
 }
 
 function ConnectionCard({ connection }: { connection: ConnectionItem }) {
-    const isAmazon = connection.platform === 'AMAZON';
     const [busyAction, setBusyAction] = useState<'test' | 'sync' | null>(null);
 
     const form = useForm({
@@ -53,10 +52,6 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
         seller_id: String(connection.fields.seller_id ?? ''),
         marketplace_id: String(connection.fields.marketplace_id ?? 'A21TJRUUN4KGV'),
         endpoint: String(connection.fields.endpoint ?? 'https://sellingpartnerapi-eu.amazon.com'),
-        app_id: String(connection.fields.app_id ?? ''),
-        app_secret: '',
-        base_url: String(connection.fields.base_url ?? 'https://api.flipkart.net/sellers'),
-        oauth_url: String(connection.fields.oauth_url ?? 'https://api.flipkart.net/oauth-service/oauth/token'),
     });
 
     const handleSave = (e: React.FormEvent) => {
@@ -68,7 +63,6 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                     ...prev,
                     client_secret: '',
                     refresh_token: '',
-                    app_secret: '',
                 }));
             },
         });
@@ -96,13 +90,9 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
             <CardHeader className="border-b border-border px-5 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <CardTitle className="font-heading text-base font-semibold">
-                            {isAmazon ? 'Amazon SP-API' : 'Flipkart Seller API'}
-                        </CardTitle>
+                        <CardTitle className="font-heading text-base font-semibold">Amazon SP-API</CardTitle>
                         <CardDescription className="mt-1 text-xs">
-                            {isAmazon
-                                ? 'Fetch seller listings, ASINs, descriptions, and images from Amazon Seller Central.'
-                                : 'Fetch active listings, FSNs, descriptions, and images from Flipkart Seller Hub.'}
+                            Fetch seller listings, ASINs, descriptions, and images from Amazon Seller Central.
                         </CardDescription>
                     </div>
                     <Badge
@@ -170,136 +160,94 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                         </div>
                     </div>
 
-                    {isAmazon ? (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="space-y-1.5 sm:col-span-2">
-                                <Label className="text-xs font-medium">LWA Client ID</Label>
-                                <Input
-                                    value={form.data.client_id}
-                                    onChange={(e) => form.setData('client_id', e.target.value)}
-                                    placeholder="amzn1.application-oa2-client...."
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">LWA Client Secret</Label>
-                                <Input
-                                    type="password"
-                                    value={form.data.client_secret}
-                                    onChange={(e) => form.setData('client_secret', e.target.value)}
-                                    placeholder={
-                                        connection.fields.has_client_secret ? 'Saved (leave blank to keep)' : 'Enter Client Secret'
-                                    }
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Seller / Merchant ID</Label>
-                                <Input
-                                    value={form.data.seller_id}
-                                    onChange={(e) => form.setData('seller_id', e.target.value)}
-                                    placeholder="A1XXXXXXXXXXXX"
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5 sm:col-span-2">
-                                <Label className="text-xs font-medium">LWA Refresh Token</Label>
-                                <Input
-                                    type="password"
-                                    value={form.data.refresh_token}
-                                    onChange={(e) => form.setData('refresh_token', e.target.value)}
-                                    placeholder={
-                                        connection.fields.has_refresh_token ? 'Saved (leave blank to keep)' : 'Atzr|IwEBIA...'
-                                    }
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Marketplace ID</Label>
-                                <Input
-                                    value={form.data.marketplace_id}
-                                    onChange={(e) => form.setData('marketplace_id', e.target.value)}
-                                    placeholder="A21TJRUUN4KGV"
-                                    className="h-9 font-mono text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between gap-2">
-                                    <Label className="text-xs font-medium">SP-API Endpoint</Label>
-                                    <div className="flex items-center gap-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => form.setData('endpoint', 'https://sellingpartnerapi-eu.amazon.com')}
-                                            className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
-                                                !form.data.endpoint.includes('sandbox.')
-                                                    ? 'bg-primary text-primary-foreground'
-                                                    : 'bg-secondary text-muted-foreground hover:text-foreground'
-                                            }`}
-                                        >
-                                            Production
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => form.setData('endpoint', 'https://sandbox.sellingpartnerapi-eu.amazon.com')}
-                                            className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
-                                                form.data.endpoint.includes('sandbox.')
-                                                    ? 'bg-primary text-primary-foreground'
-                                                    : 'bg-secondary text-muted-foreground hover:text-foreground'
-                                            }`}
-                                        >
-                                            Sandbox
-                                        </button>
-                                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5 sm:col-span-2">
+                            <Label className="text-xs font-medium">LWA Client ID</Label>
+                            <Input
+                                value={form.data.client_id}
+                                onChange={(e) => form.setData('client_id', e.target.value)}
+                                placeholder="amzn1.application-oa2-client...."
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium">LWA Client Secret</Label>
+                            <Input
+                                type="password"
+                                value={form.data.client_secret}
+                                onChange={(e) => form.setData('client_secret', e.target.value)}
+                                placeholder={
+                                    connection.fields.has_client_secret ? 'Saved (leave blank to keep)' : 'Enter Client Secret'
+                                }
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium">Seller / Merchant ID</Label>
+                            <Input
+                                value={form.data.seller_id}
+                                onChange={(e) => form.setData('seller_id', e.target.value)}
+                                placeholder="A1XXXXXXXXXXXX"
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5 sm:col-span-2">
+                            <Label className="text-xs font-medium">LWA Refresh Token</Label>
+                            <Input
+                                type="password"
+                                value={form.data.refresh_token}
+                                onChange={(e) => form.setData('refresh_token', e.target.value)}
+                                placeholder={
+                                    connection.fields.has_refresh_token ? 'Saved (leave blank to keep)' : 'Atzr|IwEBIA...'
+                                }
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium">Marketplace ID</Label>
+                            <Input
+                                value={form.data.marketplace_id}
+                                onChange={(e) => form.setData('marketplace_id', e.target.value)}
+                                placeholder="A21TJRUUN4KGV"
+                                className="h-9 font-mono text-xs"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <Label className="text-xs font-medium">SP-API Endpoint</Label>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => form.setData('endpoint', 'https://sellingpartnerapi-eu.amazon.com')}
+                                        className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                            !form.data.endpoint.includes('sandbox.')
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'bg-secondary text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        Production
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => form.setData('endpoint', 'https://sandbox.sellingpartnerapi-eu.amazon.com')}
+                                        className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                            form.data.endpoint.includes('sandbox.')
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'bg-secondary text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        Sandbox
+                                    </button>
                                 </div>
-                                <Input
-                                    value={form.data.endpoint}
-                                    onChange={(e) => form.setData('endpoint', e.target.value)}
-                                    placeholder="https://sellingpartnerapi-eu.amazon.com"
-                                    className="h-9 font-mono text-xs"
-                                />
                             </div>
+                            <Input
+                                value={form.data.endpoint}
+                                onChange={(e) => form.setData('endpoint', e.target.value)}
+                                placeholder="https://sellingpartnerapi-eu.amazon.com"
+                                className="h-9 font-mono text-xs"
+                            />
                         </div>
-                    ) : (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">App ID (Client ID)</Label>
-                                <Input
-                                    value={form.data.app_id}
-                                    onChange={(e) => form.setData('app_id', e.target.value)}
-                                    placeholder="Enter Flipkart App ID"
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">App Secret</Label>
-                                <Input
-                                    type="password"
-                                    value={form.data.app_secret}
-                                    onChange={(e) => form.setData('app_secret', e.target.value)}
-                                    placeholder={
-                                        connection.fields.has_app_secret ? 'Saved (leave blank to keep)' : 'Enter App Secret'
-                                    }
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Seller API Base URL</Label>
-                                <Input
-                                    value={form.data.base_url}
-                                    onChange={(e) => form.setData('base_url', e.target.value)}
-                                    className="h-9 font-mono text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">OAuth Token URL</Label>
-                                <Input
-                                    value={form.data.oauth_url}
-                                    onChange={(e) => form.setData('oauth_url', e.target.value)}
-                                    className="h-9 font-mono text-xs"
-                                />
-                            </div>
-                        </div>
-                    )}
+                    </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
                         <div className="text-xs text-muted-foreground">
@@ -414,7 +362,7 @@ export default function MarketplaceSync({
             <div className="space-y-5">
                 {canManage ? <AmazonGuideCard /> : null}
 
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5">
                     {connections.map((conn) => (
                         <ConnectionCard key={conn.platform} connection={conn} />
                     ))}
