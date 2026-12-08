@@ -56,7 +56,8 @@ final readonly class ProductQueryService
     {
         return Category::query()
             ->active()
-            ->withCount('products')
+            ->whereHas('products', static fn ($q) => $q->active())
+            ->withCount(['products' => static fn ($q) => $q->active()])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

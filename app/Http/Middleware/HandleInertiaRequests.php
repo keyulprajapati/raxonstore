@@ -41,7 +41,8 @@ final class HandleInertiaRequests extends Middleware
         try {
             $navCategories = Category::query()
                 ->where('is_active', true)
-                ->withCount('products')
+                ->whereHas('products', static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value))
+                ->withCount(['products' => static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value)])
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug', 'image_url'])

@@ -24,10 +24,22 @@ class RadiantMigrationTest extends TestCase
     public function test_storefront_pages_render_with_seeded_data(): void
     {
         $category = Category::factory()->create();
+        $draftOnlyCategory = Category::factory()->create();
+
         $product = Product::factory()->create([
             'category_id' => $category->id,
             'status' => 'ACTIVE',
             'is_featured' => true,
+        ]);
+
+        Product::factory()->create([
+            'category_id' => $category->id,
+            'status' => 'DRAFT',
+        ]);
+
+        Product::factory()->create([
+            'category_id' => $draftOnlyCategory->id,
+            'status' => 'DRAFT',
         ]);
 
         $this->get('/')
@@ -35,6 +47,7 @@ class RadiantMigrationTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Storefront/Home')
                 ->has('categories', 1)
+                ->where('categories.0.productCount', 1)
                 ->has('products', 1)
             );
 

@@ -102,6 +102,7 @@ final class EloquentSeoRepository implements SeoRepositoryInterface
                 ->get(),
             'categories' => Category::query()
                 ->indexedForSitemap()
+                ->whereHas('products', static fn ($q) => $q->active())
                 ->orderBy('sort_order')
                 ->get(),
             'products' => Product::query()
@@ -119,7 +120,11 @@ final class EloquentSeoRepository implements SeoRepositoryInterface
 
     public function listActiveCategoriesForRoutes(): Collection
     {
-        return Category::query()->active()->orderBy('sort_order')->get(['slug', 'name']);
+        return Category::query()
+            ->active()
+            ->whereHas('products', static fn ($q) => $q->active())
+            ->orderBy('sort_order')
+            ->get(['slug', 'name']);
     }
 
     public function listActiveProductsForRoutes(): Collection
