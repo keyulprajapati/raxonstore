@@ -56,29 +56,48 @@ class AmazonSpApiService
         $endpoint = rtrim($creds['endpoint'] ?: 'https://sellingpartnerapi-eu.amazon.com', '/');
         $marketplaceId = $creds['marketplace_id'] ?: 'A21TJRUUN4KGV';
 
-        $createReport = $this->spRequest($token)->post("{$endpoint}/reports/2021-06-30/reports", [
-            'reportType' => 'GET_MERCHANT_LISTINGS_ALL_DATA',
-            'marketplaceIds' => [$marketplaceId],
-        ]);
+        $reportDocumentId = null;
+        if (! app()->runningUnitTests()) {
+            $recent = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/reports", [
+                'reportTypes' => 'GET_MERCHANT_LISTINGS_ALL_DATA',
+                'processingStatuses' => 'DONE',
+                'marketplaceIds' => $marketplaceId,
+                'createdSince' => now()->subMinutes(45)->toIso8601String(),
+                'pageSize' => 1,
+            ]);
+            if ($recent->successful()) {
+                $candidateDocId = (string) $recent->json('reports.0.reportDocumentId', '');
+                if ($candidateDocId !== '') {
+                    $reportDocumentId = $candidateDocId;
+                }
+            }
+        }
 
-        if (! $createReport->successful()) {
-            $detail = $this->extractErrorMessage($createReport->json());
-            if (str_contains($endpoint, 'sandbox.')) {
-                throw new RuntimeException(
-                    "Amazon Static Sandbox does not support live product listing reports ({$detail}). "
-                    .'Test Connection works in Sandbox, and live product sync requires Production SP-API access.'
-                );
+        if ($reportDocumentId === null) {
+            $createReport = $this->spRequest($token)->post("{$endpoint}/reports/2021-06-30/reports", [
+                'reportType' => 'GET_MERCHANT_LISTINGS_ALL_DATA',
+                'marketplaceIds' => [$marketplaceId],
+            ]);
+
+            if (! $createReport->successful()) {
+                $detail = $this->extractErrorMessage($createReport->json());
+                if (str_contains($endpoint, 'sandbox.')) {
+                    throw new RuntimeException(
+                        "Amazon Static Sandbox does not support live product listing reports ({$detail}). "
+                        .'Test Connection works in Sandbox, and live product sync requires Production SP-API access.'
+                    );
+                }
+
+                throw new RuntimeException('Failed to request Amazon listings report: '.$detail);
             }
 
-            throw new RuntimeException('Failed to request Amazon listings report: '.$detail);
-        }
+            $reportId = (string) $createReport->json('reportId', '');
+            if ($reportId === '') {
+                throw new RuntimeException('Amazon SP-API did not return a reportId.');
+            }
 
-        $reportId = (string) $createReport->json('reportId', '');
-        if ($reportId === '') {
-            throw new RuntimeException('Amazon SP-API did not return a reportId.');
+            $reportDocumentId = $this->waitForReportDocument($token, $endpoint, $reportId);
         }
-
-        $reportDocumentId = $this->waitForReportDocument($token, $endpoint, $reportId);
         $docResponse = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/documents/{$reportDocumentId}");
 
         if (! $docResponse->successful()) {
