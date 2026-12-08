@@ -197,6 +197,8 @@ class AmazonSpApiService
         $domain = $marketplaceId === 'ATVPDKIKX0DER' ? 'www.amazon.com' : 'www.amazon.in';
         $items = [];
         $seenAsins = [];
+        $seenSkus = [];
+        $catalogCalls = 0;
 
         foreach ($lines as $line) {
             if (trim($line) === '') {
@@ -213,19 +215,26 @@ class AmazonSpApiService
             $sku = $row['seller-sku'] ?? $asin;
             $name = $row['item-name'] ?? '';
             $status = strtolower($row['status'] ?? 'active');
+            $qtyRaw = $row['quantity'] ?? '';
+            $inStock = ($status === 'active') && ($qtyRaw === '' || (int) $qtyRaw > 0);
 
-            if ($asin === '' || $name === '' || $status !== 'active' || isset($seenAsins[$asin])) {
+            if ($asin === '' || $name === '' || isset($seenAsins[$asin]) || ($sku !== '' && isset($seenSkus[$sku]))) {
                 continue;
             }
 
             $seenAsins[$asin] = true;
+            if ($sku !== '') {
+                $seenSkus[$sku] = true;
+            }
+
             $description = ($row['item-description'] ?? '') !== '' ? $row['item-description'] : null;
             $thumbnail = ($row['image-url'] ?? '') !== '' ? $row['image-url'] : null;
             $gallery = $thumbnail ? [$thumbnail] : [];
             $highlights = [];
             $categoryName = null;
 
-            if (count($items) < 200) {
+            if ($inStock && $catalogCalls < 200) {
+                $catalogCalls++;
                 if (! app()->runningUnitTests()) {
                     usleep(200000);
                 }
@@ -257,6 +266,7 @@ class AmazonSpApiService
                 thumbnailUrl: $thumbnail,
                 galleryUrls: $gallery,
                 categoryName: $categoryName,
+                inStock: $inStock,
             );
         }
 

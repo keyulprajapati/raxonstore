@@ -109,5 +109,33 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame('https://www.amazon.in/dp/B09TEST001', $product->amazon_url);
         $this->assertSame(['Solid pine frame'], $product->highlights);
         $this->assertSame('Study Tables', $product->category?->name);
+        $this->assertSame(\App\Enums\ProductStatus::ACTIVE, $product->status);
+
+        // Re-sync when stock drops to 0: must not duplicate and must move to DRAFT
+        $outOfStockTsv = implode("\n", [
+            "item-name\titem-description\tseller-sku\tasin1\tquantity\timage-url\tstatus",
+            "Radiant Study Desk\tErgonomic wooden desk\tRAD-DESK-01\tB09TEST001\t0\thttps://example.com/desk.jpg\tActive",
+        ]);
+
+        Http::fake([
+            'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'lwa-token', 'expires_in' => 3600]),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::response(['reportId' => 'rep-2']),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-2' => Http::response([
+                'processingStatus' => 'DONE',
+                'reportDocumentId' => 'doc-2',
+            ]),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/documents/doc-2' => Http::response([
+                'url' => 'https://reports.example.com/listings-2.tsv',
+            ]),
+            'https://reports.example.com/listings-2.tsv' => Http::response($outOfStockTsv),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.marketplace-sync.sync', 'amazon'))
+            ->assertRedirect();
+
+        $this->assertSame(1, Product::query()->count());
+        $product->refresh();
+        $this->assertSame(\App\Enums\ProductStatus::DRAFT, $product->status);
     }
 }

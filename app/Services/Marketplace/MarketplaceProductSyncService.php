@@ -156,12 +156,12 @@ class MarketplaceProductSyncService
                 $product = $this->findExistingProduct($item);
 
                 if ($product) {
-                    $this->updateExistingProduct($product, $item, $categoryId);
+                    $this->updateExistingProduct($product, $item, $categoryId, $defaultStatus);
                     $updated++;
                     continue;
                 }
 
-                if ($item->name === '') {
+                if ($item->name === '' || ! $item->inStock) {
                     $skipped++;
                     continue;
                 }
@@ -188,17 +188,29 @@ class MarketplaceProductSyncService
         }
 
         if ($item->sku !== '') {
-            return Product::query()->where('sku', $item->sku)->first();
+            $bySku = Product::query()->where('sku', $item->sku)->first();
+            if ($bySku) {
+                return $bySku;
+            }
+        }
+
+        if ($item->marketplaceUrl !== '') {
+            return Product::query()->where('amazon_url', $item->marketplaceUrl)->first();
         }
 
         return null;
     }
 
-    private function updateExistingProduct(Product $product, SyncedMarketplaceProductData $item, int $categoryId): void
-    {
+    private function updateExistingProduct(
+        Product $product,
+        SyncedMarketplaceProductData $item,
+        int $categoryId,
+        ProductStatus $defaultStatus,
+    ): void {
         $updates = [
             'amazon_asin' => $item->externalId,
             'amazon_url' => $item->marketplaceUrl,
+            'status' => $item->inStock ? $defaultStatus : ProductStatus::DRAFT,
         ];
 
         if ($item->categoryName !== null) {

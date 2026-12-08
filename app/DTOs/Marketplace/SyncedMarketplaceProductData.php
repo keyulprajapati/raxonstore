@@ -22,5 +22,6 @@ final readonly class SyncedMarketplaceProductData
         public ?string $thumbnailUrl,
         public array $galleryUrls = [],
         public ?string $categoryName = null,
+        public bool $inStock = true,
     ) {}
 }
