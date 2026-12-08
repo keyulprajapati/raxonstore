@@ -29,7 +29,7 @@ class MarketplaceProductSyncService
             [
                 'enabled' => false,
                 'auto_sync_frequency' => 'daily',
-                'default_import_status' => 'DRAFT',
+                'default_import_status' => 'ACTIVE',
             ]
         );
     }
