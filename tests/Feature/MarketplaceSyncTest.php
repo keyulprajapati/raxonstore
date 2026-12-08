@@ -134,5 +134,21 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame(1, Product::query()->count());
         $product->refresh();
         $this->assertSame(\App\Enums\ProductStatus::DRAFT, $product->status);
+
+        // If an active Amazon product disappears from Amazon listings report completely, move it to DRAFT
+        $removedProduct = Product::factory()->create([
+            'sku' => 'RAD-REMOVED-01',
+            'amazon_asin' => 'B09REMOVED',
+            'amazon_url' => 'https://www.amazon.in/dp/B09REMOVED',
+            'status' => \App\Enums\ProductStatus::ACTIVE,
+            'category_id' => $product->category_id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.marketplace-sync.sync', 'amazon'))
+            ->assertRedirect();
+
+        $removedProduct->refresh();
+        $this->assertSame(\App\Enums\ProductStatus::DRAFT, $removedProduct->status);
     }
 }

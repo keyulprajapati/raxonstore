@@ -151,12 +151,15 @@ class MarketplaceProductSyncService
             : ProductStatus::DRAFT;
 
         DB::transaction(function () use ($items, $connection, $defaultCategoryId, $defaultStatus, &$created, &$updated, &$skipped): void {
+            $syncedProductIds = [];
+
             foreach ($items as $item) {
                 $categoryId = $this->resolveCategoryId($item->categoryName, $defaultCategoryId);
                 $product = $this->findExistingProduct($item);
 
                 if ($product) {
                     $this->updateExistingProduct($product, $item, $categoryId, $defaultStatus);
+                    $syncedProductIds[] = $product->id;
                     $updated++;
                     continue;
                 }
@@ -166,8 +169,20 @@ class MarketplaceProductSyncService
                     continue;
                 }
 
-                $this->createNewProduct($item, $categoryId, $defaultStatus, $connection->platform);
+                $newProduct = $this->createNewProduct($item, $categoryId, $defaultStatus, $connection->platform);
+                $syncedProductIds[] = $newProduct->id;
                 $created++;
+            }
+
+            if ($connection->platform === 'AMAZON' && $items !== []) {
+                Product::query()
+                    ->where('status', ProductStatus::ACTIVE->value)
+                    ->where(function ($q): void {
+                        $q->whereNotNull('amazon_asin')
+                            ->orWhereNotNull('amazon_url');
+                    })
+                    ->when($syncedProductIds !== [], fn ($q) => $q->whereNotIn('id', $syncedProductIds))
+                    ->update(['status' => ProductStatus::DRAFT->value]);
             }
         });
 
@@ -249,7 +264,7 @@ class MarketplaceProductSyncService
         int $categoryId,
         ProductStatus $status,
         string $platform,
-    ): void {
+    ): Product {
         $slug = $this->uniqueSlug($item->name, $item->sku);
 
         $product = Product::query()->create([
@@ -280,6 +295,8 @@ class MarketplaceProductSyncService
                 'sort_order' => $index,
             ]);
         }
+
+        return $product;
     }
 
     private function resolveCategoryId(?string $categoryName, int $fallbackCategoryId): int
