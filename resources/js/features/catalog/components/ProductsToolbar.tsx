@@ -153,7 +153,6 @@ export function ProductsToolbar({
                         <SelectContent>
                             <SelectItem value="ALL">All Marketplaces</SelectItem>
                             <SelectItem value="AMAZON">Amazon Linked</SelectItem>
-                            <SelectItem value="FLIPKART">Flipkart Linked</SelectItem>
                         </SelectContent>
                     </Select>
 

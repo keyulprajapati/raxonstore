@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Package } from 'lucide-react';
-import { AmazonBrandIcon, FlipkartBrandIcon } from '@/components/brand/marketplace-icons';
+import { AmazonBrandIcon } from '@/components/brand/marketplace-icons';
 
 export interface ProductCardData {
     id: string;
@@ -21,21 +21,17 @@ interface ProductCardProps {
 }
 
 function MarketplaceAction({
-    marketplace,
     href,
     itemName,
     showWhenMissing,
     isPreview,
 }: {
-    marketplace: 'amazon' | 'flipkart';
     href: string;
     itemName: string;
     showWhenMissing: boolean;
     isPreview: boolean;
 }) {
     const sizing = 'h-8 min-h-8 w-full px-2.5 text-xs whitespace-nowrap rounded-lg';
-    const label = marketplace === 'amazon' ? 'Shop on Amazon' : 'Shop on Flipkart';
-    const missingLabel = marketplace === 'amazon' ? 'Not on Amazon' : 'Not on Flipkart';
 
     if (!href) {
         if (!showWhenMissing) return null;
@@ -45,9 +41,9 @@ function MarketplaceAction({
                 aria-disabled="true"
                 className={`btn border-forest/25 border-dashed bg-cream text-[#55524e] ${sizing} pointer-events-none cursor-not-allowed`}
             >
-                {marketplace === 'amazon' ? <AmazonBrandIcon /> : <FlipkartBrandIcon />}
+                <AmazonBrandIcon />
                 <span>
-                    {missingLabel}
+                    Not on Amazon
                     <span className="sr-only"> for {itemName}</span>
                 </span>
             </span>
@@ -59,11 +55,11 @@ function MarketplaceAction({
             href={href}
             target={isPreview ? undefined : '_blank'}
             rel={isPreview ? undefined : 'noopener noreferrer sponsored'}
-            className={`btn ${marketplace === 'amazon' ? 'btn-amazon' : 'btn-flipkart'} ${sizing} shadow-xs`}
+            className={`btn btn-amazon ${sizing} shadow-xs`}
         >
-            {marketplace === 'amazon' ? <AmazonBrandIcon /> : <FlipkartBrandIcon />}
+            <AmazonBrandIcon />
             <span>
-                {label}
+                Shop on Amazon
                 <span className="sr-only">: {itemName} (opens in a new tab)</span>
             </span>
         </a>
@@ -72,18 +68,17 @@ function MarketplaceAction({
 
 export function ProductCard({ product, isPreview = false, headingLevel = 'h3' }: ProductCardProps) {
     const amazonUrl = product.amazonUrl?.trim() || '';
-    const flipkartUrl = product.flipkartUrl?.trim() || '';
-    const hasAnyLink = Boolean(amazonUrl || flipkartUrl);
+    const hasAmazonLink = Boolean(amazonUrl);
 
     const detailHref = isPreview ? '#' : `/products/${product.slug}`;
     const amazonHref = isPreview ? (amazonUrl ? '#' : '') : amazonUrl ? `/go/${product.slug}?platform=amazon` : '';
-    const flipkartHref = isPreview ? (flipkartUrl ? '#' : '') : flipkartUrl ? `/go/${product.slug}?platform=flipkart` : '';
+    const hasValidThumbnail = Boolean(product.thumbnailUrl && product.thumbnailUrl !== '/images/placeholder-product.png');
     const Heading = headingLevel;
 
     return (
         <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-forest/30 hover:shadow-[var(--shadow-lift)]">
             <div className="border-line/70 relative aspect-square overflow-hidden border-b card-media">
-                {product.thumbnailUrl ? (
+                {hasValidThumbnail ? (
                     <img
                         src={product.thumbnailUrl}
                         alt=""
@@ -127,22 +122,14 @@ export function ProductCard({ product, isPreview = false, headingLevel = 'h3' }:
 
                 <div className="relative z-10 mt-auto flex flex-col gap-1.5 pt-2">
                     <MarketplaceAction
-                        marketplace="amazon"
                         href={amazonHref}
                         itemName={product.name}
-                        showWhenMissing={hasAnyLink}
+                        showWhenMissing={hasAmazonLink}
                         isPreview={isPreview}
                     />
-                    <MarketplaceAction
-                        marketplace="flipkart"
-                        href={flipkartHref}
-                        itemName={product.name}
-                        showWhenMissing={hasAnyLink}
-                        isPreview={isPreview}
-                    />
-                    {!hasAnyLink ? (
+                    {!hasAmazonLink ? (
                         <p className="bg-cream-deep text-muted rounded-xl px-2 py-2 text-center text-xs font-medium">
-                            Coming soon to Amazon and Flipkart
+                            Coming soon to Amazon
                         </p>
                     ) : null}
                 </div>

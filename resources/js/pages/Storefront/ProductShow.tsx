@@ -27,11 +27,7 @@ function toAbsolute(siteUrl: string, pathOrUrl: string): string {
 
 export default function ProductShow({ seo, brandName, siteUrl, product, related }: ProductShowProps) {
     const hasAmazon = Boolean(product.amazonUrl?.trim());
-    const hasFlipkart = Boolean(product.flipkartUrl?.trim());
-    const hasAnyLink = hasAmazon || hasFlipkart;
-
     const amazonHref = hasAmazon ? storefrontRoutes.redirect(product.slug, 'amazon') : '';
-    const flipkartHref = hasFlipkart ? storefrontRoutes.redirect(product.slug, 'flipkart') : '';
     const shareUrl = toAbsolute(siteUrl, storefrontRoutes.productShow(product.slug));
 
     const jsonLd = {
@@ -97,15 +93,14 @@ export default function ProductShow({ seo, brandName, siteUrl, product, related 
 
                     {product.shortDescription ? <p className="text-lg text-charcoal/90">{product.shortDescription}</p> : null}
 
-                    <p className="text-sm text-muted">Check live price &amp; offers on Amazon or Flipkart.</p>
+                    <p className="text-sm text-muted">Check live price &amp; offers on Amazon.</p>
 
-                    {hasAnyLink ? (
-                        <div className="grid gap-2 sm:grid-cols-2">
+                    {hasAmazon ? (
+                        <div className="max-w-sm">
                             <ProductMarketplaceCta marketplace="amazon" href={amazonHref} itemName={product.name} size="lg" />
-                            <ProductMarketplaceCta marketplace="flipkart" href={flipkartHref} itemName={product.name} size="lg" />
                         </div>
                     ) : (
-                        <p className="bg-cream-deep rounded-xl px-3 py-2 text-sm text-muted">Coming soon to Amazon and Flipkart. Check back shortly.</p>
+                        <p className="bg-cream-deep rounded-xl px-3 py-2 text-sm text-muted">Coming soon to Amazon. Check back shortly.</p>
                     )}
 
                     <ShareButtons url={shareUrl} title={product.name} />
@@ -178,7 +173,7 @@ export default function ProductShow({ seo, brandName, siteUrl, product, related 
                 </section>
             ) : null}
 
-            {hasAnyLink ? (
+            {hasAmazon ? (
                 <>
                     <div aria-hidden="true" className="h-20 lg:hidden [@media(max-height:500px)]:hidden" />
                     <div
@@ -186,9 +181,8 @@ export default function ProductShow({ seo, brandName, siteUrl, product, related 
                         className="border-line bg-cream/95 fixed inset-x-0 bottom-0 z-30 border-t px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden [@media(max-height:500px)]:hidden"
                     >
                         <p className="sr-only">Buy {product.name}</p>
-                        <div className="flex gap-2 [&>*]:flex-1">
+                        <div className="flex">
                             <ProductMarketplaceCta marketplace="amazon" href={amazonHref} itemName={product.name} size="md" />
-                            <ProductMarketplaceCta marketplace="flipkart" href={flipkartHref} itemName={product.name} size="md" />
                         </div>
                     </div>
                 </>

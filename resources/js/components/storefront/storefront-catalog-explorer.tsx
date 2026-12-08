@@ -239,7 +239,6 @@ export function StorefrontCatalogExplorer({
                                 <SelectContent>
                                     <SelectItem value="ALL">All Marketplaces</SelectItem>
                                     <SelectItem value="AMAZON">Available on Amazon</SelectItem>
-                                    <SelectItem value="FLIPKART">Available on Flipkart</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
