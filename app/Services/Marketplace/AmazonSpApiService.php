@@ -150,7 +150,7 @@ class AmazonSpApiService
 
     private function waitForReportDocument(string $token, string $endpoint, string $reportId): string
     {
-        for ($attempt = 0; $attempt < 40; $attempt++) {
+        for ($attempt = 0; $attempt < 80; $attempt++) {
             $statusRes = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/reports/{$reportId}");
             if (! $statusRes->successful()) {
                 throw new RuntimeException('Failed to poll Amazon report status.');
