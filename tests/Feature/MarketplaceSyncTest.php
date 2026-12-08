@@ -82,6 +82,7 @@ final class MarketplaceSyncTest extends TestCase
             'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'lwa-token', 'expires_in' => 3600]),
             'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::sequence()
                 ->push(['reportId' => 'rep-1'])
+                ->push(['reportId' => 'rep-2'])
                 ->push(['reportId' => 'rep-2']),
             'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-1' => Http::response([
                 'processingStatus' => 'DONE',
