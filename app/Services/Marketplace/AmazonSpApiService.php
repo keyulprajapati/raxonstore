@@ -188,9 +188,10 @@ class AmazonSpApiService
             return [];
         }
 
+        $firstLine = ltrim((string) array_shift($lines), "\xEF\xBB\xBF");
         $headers = array_map(
             static fn (string $h): string => strtolower(trim($h)),
-            explode("\t", array_shift($lines))
+            explode("\t", $firstLine)
         );
 
         $domain = $marketplaceId === 'ATVPDKIKX0DER' ? 'www.amazon.com' : 'www.amazon.in';
@@ -222,6 +223,7 @@ class AmazonSpApiService
             $thumbnail = ($row['image-url'] ?? '') !== '' ? $row['image-url'] : null;
             $gallery = $thumbnail ? [$thumbnail] : [];
             $highlights = [];
+            $categoryName = null;
 
             if (count($items) < 50) {
                 $catalog = $this->fetchCatalogDetails($token, $endpoint, $marketplaceId, $asin);
@@ -234,6 +236,9 @@ class AmazonSpApiService
                 if ($catalog['images'] !== []) {
                     $gallery = $catalog['images'];
                     $thumbnail = $gallery[0];
+                }
+                if ($catalog['categoryName'] !== null) {
+                    $categoryName = $catalog['categoryName'];
                 }
             }
 
@@ -248,6 +253,7 @@ class AmazonSpApiService
                 marketplaceUrl: "https://{$domain}/dp/{$asin}",
                 thumbnailUrl: $thumbnail,
                 galleryUrls: $gallery,
+                categoryName: $categoryName,
             );
         }
 
@@ -255,18 +261,18 @@ class AmazonSpApiService
     }
 
     /**
-     * @return array{description: ?string, highlights: list<string>, images: list<string>}
+     * @return array{description: ?string, highlights: list<string>, images: list<string>, categoryName: ?string}
      */
     private function fetchCatalogDetails(string $token, string $endpoint, string $marketplaceId, string $asin): array
     {
         try {
             $res = $this->spRequest($token)->get("{$endpoint}/catalog/2022-04-01/items/{$asin}", [
                 'marketplaceIds' => $marketplaceId,
-                'includedData' => 'attributes,images',
+                'includedData' => 'summaries,attributes,images,productTypes',
             ]);
 
             if (! $res->successful()) {
-                return ['description' => null, 'highlights' => [], 'images' => []];
+                return ['description' => null, 'highlights' => [], 'images' => [], 'categoryName' => null];
             }
 
             $bullets = [];
@@ -295,13 +301,25 @@ class AmazonSpApiService
                 }
             }
 
+            $categoryName = null;
+            $browseName = trim((string) $res->json('summaries.0.browseClassification.displayName', ''));
+            if ($browseName !== '') {
+                $categoryName = $browseName;
+            } else {
+                $productType = trim((string) $res->json('productTypes.0.productType', ''));
+                if ($productType !== '') {
+                    $categoryName = \Illuminate\Support\Str::headline(strtolower($productType));
+                }
+            }
+
             return [
                 'description' => $desc,
                 'highlights' => array_slice(array_values(array_unique($bullets)), 0, 8),
                 'images' => array_slice(array_values(array_unique($images)), 0, 6),
+                'categoryName' => $categoryName,
             ];
         } catch (\Throwable) {
-            return ['description' => null, 'highlights' => [], 'images' => []];
+            return ['description' => null, 'highlights' => [], 'images' => [], 'categoryName' => null];
         }
     }
 

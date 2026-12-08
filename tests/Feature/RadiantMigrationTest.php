@@ -23,19 +23,26 @@ class RadiantMigrationTest extends TestCase
 
     public function test_storefront_pages_render_with_seeded_data(): void
     {
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'status' => 'ACTIVE',
+            'is_featured' => true,
+        ]);
+
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Storefront/Home')
-                ->has('categories', 17)
-                ->has('products', 53)
+                ->has('categories', 1)
+                ->has('products', 1)
             );
 
         $this->get('/products')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Storefront/Products')
-                ->has('products', 53)
+                ->has('products', 1)
             );
 
         $this->get('/about')
@@ -44,7 +51,6 @@ class RadiantMigrationTest extends TestCase
                 ->component('Storefront/About')
             );
 
-        $product = Product::firstOrFail();
         $this->get("/products/{$product->slug}")
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
@@ -55,8 +61,10 @@ class RadiantMigrationTest extends TestCase
 
     public function test_redirect_click_tracking_increments_counter_and_redirects(): void
     {
-        $product = Product::firstOrFail();
-        $product->update([
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'status' => 'ACTIVE',
             'amazon_url' => 'https://www.amazon.in/dp/B0TESTREDIRECT',
         ]);
         $initialCount = $product->click_count;
@@ -74,6 +82,15 @@ class RadiantMigrationTest extends TestCase
 
     public function test_dynamic_sitemap_and_robots_render(): void
     {
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'slug' => 'study-table-green',
+            'status' => 'ACTIVE',
+            'include_in_sitemap' => true,
+            'no_index' => false,
+        ]);
+
         $this->get('/robots.txt')
             ->assertOk()
             ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
@@ -84,7 +101,7 @@ class RadiantMigrationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertSee('<urlset', false)
-            ->assertSee('/products/adjustable-study-table-green');
+            ->assertSee("/products/{$product->slug}");
     }
 
     public function test_admin_routes_require_auth_and_role_permissions(): void

@@ -85,6 +85,9 @@ final class MarketplaceSyncTest extends TestCase
             ]),
             'https://reports.example.com/listings.tsv' => Http::response($tsv),
             'https://sellingpartnerapi-eu.amazon.com/catalog/2022-04-01/items/B09TEST001*' => Http::response([
+                'summaries' => [[
+                    'browseClassification' => ['displayName' => 'Study Tables'],
+                ]],
                 'attributes' => [
                     'bullet_point' => [['value' => 'Solid pine frame']],
                     'product_description' => [['value' => 'Full catalog description']],
@@ -105,5 +108,6 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame('B09TEST001', $product->amazon_asin);
         $this->assertSame('https://www.amazon.in/dp/B09TEST001', $product->amazon_url);
         $this->assertSame(['Solid pine frame'], $product->highlights);
+        $this->assertSame('Study Tables', $product->category?->name);
     }
 }

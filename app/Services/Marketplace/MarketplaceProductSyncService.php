@@ -152,10 +152,11 @@ class MarketplaceProductSyncService
 
         DB::transaction(function () use ($items, $connection, $defaultCategoryId, $defaultStatus, &$created, &$updated, &$skipped): void {
             foreach ($items as $item) {
+                $categoryId = $this->resolveCategoryId($item->categoryName, $defaultCategoryId);
                 $product = $this->findExistingProduct($item);
 
                 if ($product) {
-                    $this->updateExistingProduct($product, $item);
+                    $this->updateExistingProduct($product, $item, $categoryId);
                     $updated++;
                     continue;
                 }
@@ -165,7 +166,7 @@ class MarketplaceProductSyncService
                     continue;
                 }
 
-                $this->createNewProduct($item, $defaultCategoryId, $defaultStatus, $connection->platform);
+                $this->createNewProduct($item, $categoryId, $defaultStatus, $connection->platform);
                 $created++;
             }
         });
@@ -193,12 +194,16 @@ class MarketplaceProductSyncService
         return null;
     }
 
-    private function updateExistingProduct(Product $product, SyncedMarketplaceProductData $item): void
+    private function updateExistingProduct(Product $product, SyncedMarketplaceProductData $item, int $categoryId): void
     {
         $updates = [
             'amazon_asin' => $item->externalId,
             'amazon_url' => $item->marketplaceUrl,
         ];
+
+        if ($item->categoryName !== null) {
+            $updates['category_id'] = $categoryId;
+        }
 
         if (! $product->thumbnail_url && $item->thumbnailUrl) {
             $updates['thumbnail_url'] = $item->thumbnailUrl;
@@ -263,6 +268,28 @@ class MarketplaceProductSyncService
                 'sort_order' => $index,
             ]);
         }
+    }
+
+    private function resolveCategoryId(?string $categoryName, int $fallbackCategoryId): int
+    {
+        if ($categoryName === null || trim($categoryName) === '') {
+            return $fallbackCategoryId;
+        }
+
+        $name = trim($categoryName);
+        $slug = Str::slug($name);
+        if ($slug === '') {
+            return $fallbackCategoryId;
+        }
+
+        return Category::query()->firstOrCreate(
+            ['slug' => $slug],
+            [
+                'name' => $name,
+                'is_active' => true,
+                'sitemap_change_freq' => SitemapChangeFreq::WEEKLY,
+            ]
+        )->id;
     }
 
     private function resolveDefaultCategoryId(): int
