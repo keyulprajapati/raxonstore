@@ -232,7 +232,7 @@ class MarketplaceProductSyncService
             $updates['category_id'] = $categoryId;
         }
 
-        if (! $product->thumbnail_url && $item->thumbnailUrl) {
+        if ((! $product->thumbnail_url || $product->thumbnail_url === '/images/placeholder-product.png') && $item->thumbnailUrl) {
             $updates['thumbnail_url'] = $item->thumbnailUrl;
         }
         if (! $product->short_description && $item->shortDescription) {

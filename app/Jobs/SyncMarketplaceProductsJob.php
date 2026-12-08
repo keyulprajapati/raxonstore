@@ -12,7 +12,7 @@ class SyncMarketplaceProductsJob implements ShouldQueue
 {
     use Queueable;
 
-    public int $timeout = 900;
+    public int $timeout = 1200;
 
     public int $tries = 1;
 
