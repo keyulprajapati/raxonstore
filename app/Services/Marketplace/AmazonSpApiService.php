@@ -233,10 +233,10 @@ class AmazonSpApiService
             $highlights = [];
             $categoryName = null;
 
-            if ($inStock && $catalogCalls < 200) {
+            if ($inStock && $catalogCalls < 2000) {
                 $catalogCalls++;
                 if (! app()->runningUnitTests()) {
-                    usleep(200000);
+                    usleep(120000);
                 }
                 $catalog = $this->fetchCatalogDetails($token, $endpoint, $marketplaceId, $asin);
                 if ($catalog['description'] !== null) {
@@ -252,6 +252,11 @@ class AmazonSpApiService
                 if ($catalog['categoryName'] !== null) {
                     $categoryName = $catalog['categoryName'];
                 }
+            }
+
+            // Amazon suppresses listings missing a main image (shows "Currently unavailable" on storefront).
+            if ($thumbnail === null) {
+                $inStock = false;
             }
 
             $items[] = new SyncedMarketplaceProductData(
