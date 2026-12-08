@@ -47,7 +47,7 @@ class RadiantMigrationTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Storefront/Home')
                 ->has('categories', 1)
-                ->where('categories.0.productCount', 1)
+                ->where('categories.0.count', 1)
                 ->has('products', 1)
             );
 
