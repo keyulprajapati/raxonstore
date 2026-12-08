@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SyncMarketplaceProductsJob;
 use App\Models\MarketplaceConnection;
 use App\Models\MarketplaceSyncLog;
 use App\Services\Marketplace\MarketplaceProductSyncService;
@@ -128,6 +129,16 @@ class MarketplaceSyncController extends Controller
     public function sync(string $platform): RedirectResponse
     {
         $normalized = $this->normalizePlatform($platform);
+
+        if (config('queue.default') !== 'sync') {
+            SyncMarketplaceProductsJob::dispatch($normalized, 'manual');
+
+            return back()->with(
+                'success',
+                "{$normalized} sync queued in background. Refresh in a moment to view progress."
+            );
+        }
+
         $log = $this->syncService->syncPlatform($normalized, triggeredBy: 'manual');
 
         if (! $log || $log->status !== 'SUCCESS') {

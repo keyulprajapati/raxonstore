@@ -150,7 +150,7 @@ class AmazonSpApiService
 
     private function waitForReportDocument(string $token, string $endpoint, string $reportId): string
     {
-        for ($attempt = 0; $attempt < 20; $attempt++) {
+        for ($attempt = 0; $attempt < 40; $attempt++) {
             $statusRes = $this->spRequest($token)->get("{$endpoint}/reports/2021-06-30/reports/{$reportId}");
             if (! $statusRes->successful()) {
                 throw new RuntimeException('Failed to poll Amazon report status.');
@@ -214,7 +214,7 @@ class AmazonSpApiService
             $name = $row['item-name'] ?? '';
             $status = strtolower($row['status'] ?? 'active');
 
-            if ($asin === '' || $name === '' || $status === 'inactive' || isset($seenAsins[$asin])) {
+            if ($asin === '' || $name === '' || $status !== 'active' || isset($seenAsins[$asin])) {
                 continue;
             }
 
@@ -225,7 +225,10 @@ class AmazonSpApiService
             $highlights = [];
             $categoryName = null;
 
-            if (count($items) < 50) {
+            if (count($items) < 200) {
+                if (! app()->runningUnitTests()) {
+                    usleep(200000);
+                }
                 $catalog = $this->fetchCatalogDetails($token, $endpoint, $marketplaceId, $asin);
                 if ($catalog['description'] !== null) {
                     $description = $catalog['description'];
