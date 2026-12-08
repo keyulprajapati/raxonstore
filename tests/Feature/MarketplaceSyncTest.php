@@ -68,14 +68,21 @@ final class MarketplaceSyncTest extends TestCase
             ],
         ]);
 
-        $tsv = implode("\n", [
-            "item-name\titem-description\tseller-sku\tasin1\timage-url\tstatus",
-            "Radiant Study Desk\tErgonomic wooden desk\tRAD-DESK-01\tB09TEST001\thttps://example.com/desk.jpg\tActive",
+        $tsvInStock = implode("\n", [
+            "item-name\titem-description\tseller-sku\tasin1\tquantity\timage-url\tstatus",
+            "Radiant Study Desk\tErgonomic wooden desk\tRAD-DESK-01\tB09TEST001\t5\thttps://example.com/desk.jpg\tActive",
+        ]);
+
+        $tsvOutOfStock = implode("\n", [
+            "item-name\titem-description\tseller-sku\tasin1\tquantity\timage-url\tstatus",
+            "Radiant Study Desk\tErgonomic wooden desk\tRAD-DESK-01\tB09TEST001\t0\thttps://example.com/desk.jpg\tActive",
         ]);
 
         Http::fake([
             'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'lwa-token', 'expires_in' => 3600]),
-            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::response(['reportId' => 'rep-1']),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::sequence()
+                ->push(['reportId' => 'rep-1'])
+                ->push(['reportId' => 'rep-2']),
             'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-1' => Http::response([
                 'processingStatus' => 'DONE',
                 'reportDocumentId' => 'doc-1',
@@ -83,7 +90,15 @@ final class MarketplaceSyncTest extends TestCase
             'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/documents/doc-1' => Http::response([
                 'url' => 'https://reports.example.com/listings.tsv',
             ]),
-            'https://reports.example.com/listings.tsv' => Http::response($tsv),
+            'https://reports.example.com/listings.tsv' => Http::response($tsvInStock),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-2' => Http::response([
+                'processingStatus' => 'DONE',
+                'reportDocumentId' => 'doc-2',
+            ]),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/documents/doc-2' => Http::response([
+                'url' => 'https://reports.example.com/listings-2.tsv',
+            ]),
+            'https://reports.example.com/listings-2.tsv' => Http::response($tsvOutOfStock),
             'https://sellingpartnerapi-eu.amazon.com/catalog/2022-04-01/items/B09TEST001*' => Http::response([
                 'summaries' => [[
                     'browseClassification' => ['displayName' => 'Study Tables'],
@@ -112,24 +127,6 @@ final class MarketplaceSyncTest extends TestCase
         $this->assertSame(\App\Enums\ProductStatus::ACTIVE, $product->status);
 
         // Re-sync when stock drops to 0: must not duplicate and must move to DRAFT
-        $outOfStockTsv = implode("\n", [
-            "item-name\titem-description\tseller-sku\tasin1\tquantity\timage-url\tstatus",
-            "Radiant Study Desk\tErgonomic wooden desk\tRAD-DESK-01\tB09TEST001\t0\thttps://example.com/desk.jpg\tActive",
-        ]);
-
-        Http::fake([
-            'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'lwa-token', 'expires_in' => 3600]),
-            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::response(['reportId' => 'rep-2']),
-            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-2' => Http::response([
-                'processingStatus' => 'DONE',
-                'reportDocumentId' => 'doc-2',
-            ]),
-            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/documents/doc-2' => Http::response([
-                'url' => 'https://reports.example.com/listings-2.tsv',
-            ]),
-            'https://reports.example.com/listings-2.tsv' => Http::response($outOfStockTsv),
-        ]);
-
         $this->actingAs($admin)
             ->post(route('admin.marketplace-sync.sync', 'amazon'))
             ->assertRedirect();
