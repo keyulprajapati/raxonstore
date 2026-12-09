@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Package } from 'lucide-react';
 import { AmazonBrandIcon } from '@/components/brand/marketplace-icons';
+import { optimizeImageUrl } from '@/lib/images';
 
 export interface ProductCardData {
     id: string;
@@ -80,9 +81,10 @@ export function ProductCard({ product, isPreview = false, headingLevel = 'h3' }:
             <div className="border-line/70 relative aspect-square overflow-hidden border-b card-media">
                 {hasValidThumbnail ? (
                     <img
-                        src={product.thumbnailUrl}
+                        src={optimizeImageUrl(product.thumbnailUrl, 450)}
                         alt=""
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                 ) : (

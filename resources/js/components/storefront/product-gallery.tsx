@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Expand, Package, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { optimizeImageUrl } from '@/lib/images';
 import { cn } from '@/lib/utils';
 
 interface GalleryImage {
@@ -63,9 +64,10 @@ export function ProductGallery({ thumbnailUrl, images, productName }: ProductGal
         <div className="flex w-full min-w-0 flex-col gap-2 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mx-auto lg:max-w-[max(22rem,calc(100dvh-16rem))] lg:self-start">
             <div className="border-line bg-card-soft relative aspect-square overflow-hidden rounded-[var(--radius-card)] border card-media">
                 <img
-                    src={current.url}
+                    src={optimizeImageUrl(current.url, 900)}
                     alt={current.alt || productName}
                     fetchPriority="high"
+                    decoding="async"
                     className="h-full w-full object-contain p-4 mix-blend-multiply"
                 />
 
@@ -98,7 +100,13 @@ export function ProductGallery({ thumbnailUrl, images, productName }: ProductGal
                                     activeIndex === i ? 'border-forest' : 'border-transparent hover:border-sage',
                                 )}
                             >
-                                <img src={img.url} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+                                <img
+                                    src={optimizeImageUrl(img.url, 160)}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-full w-full object-contain mix-blend-multiply"
+                                />
                             </button>
                         </li>
                     ))}

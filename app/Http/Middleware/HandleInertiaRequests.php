@@ -7,9 +7,10 @@ namespace App\Http\Middleware;
 use App\Enums\ProductStatus;
 use App\Http\Resources\AdminUserResource;
 use App\Http\Resources\Seo\StorefrontSettingsResource;
-use App\Models\Category;
 use App\Models\Product;
+use App\Services\Catalog\ProductQueryService;
 use App\Services\SeoService;
+use App\Support\StorefrontCache;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,62 +39,51 @@ final class HandleInertiaRequests extends Middleware
         }
 
         $navCategories = [];
-        try {
-            $navCategories = Category::query()
-                ->where('is_active', true)
-                ->whereHas('products', static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value))
-                ->withCount(['products' => static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value)])
-                ->addSelect([
-                    'fallback_image_url' => Product::query()
-                        ->select('thumbnail_url')
-                        ->whereColumn('category_id', 'categories.id')
+        $navProducts = [];
+
+        if (! $isAdminRoute) {
+            try {
+                $summaries = app(ProductQueryService::class)->listCachedCategorySummaries($request);
+                $navCategories = StorefrontCache::rememberNavCategories(
+                    static fn (): array => array_map(
+                        static fn (array $c): array => [
+                            'id' => $c['id'],
+                            'name' => $c['name'],
+                            'slug' => $c['slug'],
+                            'imageUrl' => $c['imageUrl'],
+                            'count' => $c['count'],
+                        ],
+                        $summaries,
+                    ),
+                );
+            } catch (\Throwable) {
+                $navCategories = [];
+            }
+
+            try {
+                $navProducts = StorefrontCache::rememberNavProducts(
+                    static fn (): array => Product::query()
+                        ->with('category:id,name')
                         ->where('status', ProductStatus::ACTIVE->value)
-                        ->whereNotNull('thumbnail_url')
-                        ->where('thumbnail_url', '!=', '')
-                        ->where('thumbnail_url', '!=', '/images/placeholder-product.png')
                         ->orderByDesc('is_featured')
                         ->orderBy('sort_order')
-                        ->orderBy('id')
-                        ->limit(1),
-                ])
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug', 'image_url'])
-                ->map(fn (Category $c): array => [
-                    'id' => (string) $c->id,
-                    'name' => $c->name,
-                    'slug' => $c->slug,
-                    'imageUrl' => $c->image_url ?: (string) ($c->fallback_image_url ?? ''),
-                    'count' => (int) $c->products_count,
-                ])
-                ->values()
-                ->all();
-        } catch (\Throwable) {
-            $navCategories = [];
-        }
-
-        $navProducts = [];
-        try {
-            $navProducts = Product::query()
-                ->with('category:id,name')
-                ->where('status', ProductStatus::ACTIVE->value)
-                ->orderByDesc('is_featured')
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->limit(24)
-                ->get(['id', 'name', 'slug', 'thumbnail_url', 'category_id', 'is_featured'])
-                ->map(fn (Product $p): array => [
-                    'id' => (string) $p->id,
-                    'name' => $p->name,
-                    'slug' => $p->slug,
-                    'thumbnailUrl' => $p->thumbnail_url ?? '',
-                    'categoryName' => $p->category?->name ?? '',
-                    'isFeatured' => (bool) $p->is_featured,
-                ])
-                ->values()
-                ->all();
-        } catch (\Throwable) {
-            $navProducts = [];
+                        ->orderBy('name')
+                        ->limit(24)
+                        ->get(['id', 'name', 'slug', 'thumbnail_url', 'category_id', 'is_featured'])
+                        ->map(fn (Product $p): array => [
+                            'id' => (string) $p->id,
+                            'name' => $p->name,
+                            'slug' => $p->slug,
+                            'thumbnailUrl' => $p->thumbnail_url ?? '',
+                            'categoryName' => $p->category?->name ?? '',
+                            'isFeatured' => (bool) $p->is_featured,
+                        ])
+                        ->values()
+                        ->all(),
+                );
+            } catch (\Throwable) {
+                $navProducts = [];
+            }
         }
 
         return [

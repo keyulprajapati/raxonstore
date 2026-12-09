@@ -9,6 +9,7 @@ use App\Enums\MarketplacePlatform;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Repositories\Contracts\ProductRepositoryInterface;
+use App\Support\StorefrontCache;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,6 +77,31 @@ final class EloquentProductRepository implements ProductRepositoryInterface
         return $query->paginate($pageSize, ['*'], 'page', max(1, $filters->page));
     }
 
+    public function listActiveForExplorer(): Collection
+    {
+        return Product::query()
+            ->with('category:id,name,slug')
+            ->active()
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->get([
+                'id',
+                'name',
+                'slug',
+                'short_description',
+                'amazon_url',
+                'flipkart_url',
+                'thumbnail_url',
+                'is_featured',
+                'sku',
+                'seo_keywords',
+                'click_count',
+                'sort_order',
+                'category_id',
+                'created_at',
+            ]);
+    }
+
     public function findActiveBySlugWithDetails(string $slug): ?Product
     {
         return Product::query()
@@ -114,8 +140,12 @@ final class EloquentProductRepository implements ProductRepositoryInterface
 
     public function bulkUpdateStatus(array $ids, ProductStatus $status): int
     {
-        return Product::query()
+        $updated = Product::query()
             ->whereIn('id', $ids)
             ->update(['status' => $status->value]);
+
+        StorefrontCache::flushCatalog();
+
+        return $updated;
     }
 }

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\Catalog\ProductFilterData;
-use App\Enums\ProductStatus;
-use App\Http\Resources\Catalog\CategorySummaryResource;
 use App\Http\Resources\Catalog\ExplorerProductResource;
 use App\Http\Resources\Catalog\ProductDetailResource;
 use App\Services\Catalog\ProductQueryService;
@@ -26,11 +24,8 @@ final class StorefrontController extends Controller
     {
         $settings = $this->seoService->getSiteSettings();
         $homeSeo = $this->seoService->findPageSeo('home');
-        $categories = $this->productQuery->listActiveCategoriesWithCount();
-        $products = $this->productQuery->paginate(new ProductFilterData(
-            status: ProductStatus::ACTIVE->value,
-            pageSize: 2000,
-        ))->items();
+        $categories = $this->productQuery->listCachedCategorySummaries($request);
+        $products = $this->productQuery->listCachedExplorerProducts($request);
 
         return Inertia::render('Storefront/Home', [
             'seo' => $this->seoService->buildPageMetadata('home', ['path' => '/']),
@@ -48,8 +43,8 @@ final class StorefrontController extends Controller
                 'contactEmail' => $settings->contact_email,
                 'defaultOgImage' => $this->seoService->resolveAbsoluteUrl($settings->site_url, $settings->default_og_image),
             ],
-            'categories' => CategorySummaryResource::collection($categories)->resolve($request),
-            'products' => ExplorerProductResource::collection($products)->resolve($request),
+            'categories' => $categories,
+            'products' => $products,
             'initialFilters' => ProductFilterData::extractStorefrontExplorerFilters($request),
         ]);
     }
@@ -57,11 +52,8 @@ final class StorefrontController extends Controller
     public function products(Request $request): Response
     {
         $pageSeo = $this->seoService->findPageSeo('products');
-        $categories = $this->productQuery->listActiveCategoriesWithCount();
-        $products = $this->productQuery->paginate(new ProductFilterData(
-            status: ProductStatus::ACTIVE->value,
-            pageSize: 2000,
-        ))->items();
+        $categories = $this->productQuery->listCachedCategorySummaries($request);
+        $products = $this->productQuery->listCachedExplorerProducts($request);
 
         return Inertia::render('Storefront/Products', [
             'seo' => $this->seoService->buildPageMetadata('products', [
@@ -70,8 +62,8 @@ final class StorefrontController extends Controller
             ]),
             'heroHeadline' => $pageSeo?->hero_headline ?: 'Radiant Product Catalog',
             'heroBody' => $pageSeo?->hero_body ?: 'Explore portable laptop tables, foldable wall desks, and floating wooden wall shelves.',
-            'categories' => CategorySummaryResource::collection($categories)->resolve($request),
-            'products' => ExplorerProductResource::collection($products)->resolve($request),
+            'categories' => $categories,
+            'products' => $products,
             'initialFilters' => ProductFilterData::extractStorefrontExplorerFilters($request),
         ]);
     }

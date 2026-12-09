@@ -174,7 +174,7 @@ export function HeroShowcaseGallery({ productCount }: { productCount: number }) 
                     aria-label={`Previous slide: ${prevItem.label}`}
                     className="border-line bg-white absolute top-7 left-1 h-[290px] w-[58%] -rotate-3 overflow-hidden rounded-[22px] border opacity-90 shadow-sm transition-all duration-300 hover:-translate-x-1 hover:opacity-100 sm:left-2 sm:h-[360px] sm:w-[62%]"
                 >
-                    <img src={prevItem.imageUrl} alt="" className="h-full w-full object-cover" />
+                    <img src={prevItem.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
 
                 {/* Back Right Card */}
@@ -184,7 +184,7 @@ export function HeroShowcaseGallery({ productCount }: { productCount: number }) 
                     aria-label={`Next slide: ${nextItem.label}`}
                     className="border-line bg-white absolute top-9 right-1 h-[290px] w-[58%] rotate-3 overflow-hidden rounded-[22px] border opacity-85 shadow-sm transition-all duration-300 hover:translate-x-1 hover:opacity-100 sm:right-2 sm:h-[360px] sm:w-[62%]"
                 >
-                    <img src={nextItem.imageUrl} alt="" className="h-full w-full object-cover" />
+                    <img src={nextItem.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
 
                 {/* Front Featured Card */}
@@ -197,6 +197,8 @@ export function HeroShowcaseGallery({ productCount }: { productCount: number }) 
                         <img
                             src={activeItem.imageUrl}
                             alt={activeItem.label}
+                            fetchPriority="high"
+                            decoding="async"
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <span

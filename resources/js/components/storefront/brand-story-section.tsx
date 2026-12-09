@@ -57,6 +57,7 @@ export function PurposeHighlightsSection() {
                                         src={item.imageUrl}
                                         alt={item.title}
                                         loading="lazy"
+                                        decoding="async"
                                         className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
                                     />
                                 </span>
@@ -87,6 +88,7 @@ export function BrandStorySection({ brandName }: { brandName: string }) {
                         src="/images/hero-workspace.jpg"
                         alt={`${brandName} minimalist home workspace`}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                     />
                     <div

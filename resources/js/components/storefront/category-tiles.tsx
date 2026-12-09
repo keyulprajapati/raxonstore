@@ -1,6 +1,7 @@
 import { AnimateOnScroll } from '@/components/storefront/animate-on-scroll';
 import { SectionHeading } from '@/components/storefront/sections-shared';
 import { useMarqueeDuration } from '@/hooks/use-marquee-duration';
+import { optimizeImageUrl } from '@/lib/images';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, ChevronDown, ChevronUp, LayoutGrid } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -61,7 +62,13 @@ export function CategoryTilesSection({ categories }: { categories: HomeCategoryT
                                     >
                                         <span className="card-media border-line grid size-6 shrink-0 place-items-center overflow-hidden rounded-full border">
                                             {cat.imageUrl ? (
-                                                <img src={cat.imageUrl} alt="" className="h-full w-full object-contain p-0.5 mix-blend-multiply" />
+                                                <img
+                                                    src={optimizeImageUrl(cat.imageUrl, 120)}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="h-full w-full object-contain p-0.5 mix-blend-multiply"
+                                                />
                                             ) : (
                                                 <LayoutGrid className="text-forest/50 size-3.5" />
                                             )}
@@ -108,9 +115,10 @@ export function CategoryTilesSection({ categories }: { categories: HomeCategoryT
                                     <span className="card-media border-line/60 relative grid h-full w-full place-items-center overflow-hidden border-l">
                                         {cat.imageUrl ? (
                                             <img
-                                                src={cat.imageUrl}
+                                                src={optimizeImageUrl(cat.imageUrl, 400)}
                                                 alt={cat.name}
                                                 loading="lazy"
+                                                decoding="async"
                                                 className="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
                                             />
                                         ) : (

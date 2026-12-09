@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\StorefrontCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saved(static fn () => StorefrontCache::flushSeo());
+        static::deleted(static fn () => StorefrontCache::flushSeo());
+    }
 
     protected $fillable = [
         'setting_key',

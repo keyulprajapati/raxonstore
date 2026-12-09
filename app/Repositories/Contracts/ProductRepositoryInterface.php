@@ -14,6 +14,11 @@ interface ProductRepositoryInterface
 {
     public function paginate(ProductFilterData $filters): LengthAwarePaginator;
 
+    /**
+     * @return Collection<int, Product>
+     */
+    public function listActiveForExplorer(): Collection;
+
     public function findActiveBySlugWithDetails(string $slug): ?Product;
 
     /**

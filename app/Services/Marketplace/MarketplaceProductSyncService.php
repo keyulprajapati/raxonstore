@@ -12,6 +12,7 @@ use App\Models\MarketplaceConnection;
 use App\Models\MarketplaceSyncLog;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\StorefrontCache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -187,6 +188,8 @@ class MarketplaceProductSyncService
                     ->update(['status' => ProductStatus::DRAFT->value]);
             }
         });
+
+        StorefrontCache::flushCatalog();
 
         return [
             'created' => $created,

@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { RadiantLogo } from '@/components/brand/radiant-logo';
 import { AnnouncementBar } from '@/components/storefront/announcement-bar';
+import { optimizeImageUrl } from '@/lib/images';
 import { DEFAULT_HEADER_NAV_LINKS } from '@/lib/seo';
 import type { NavCategoryItem, NavLinkItem, NavProductItem, SharedData } from '@/types';
 
@@ -192,8 +193,10 @@ function DesktopMegaDropdown({
                                     <span className="card-media relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line">
                                         {item.imageUrl ? (
                                             <img
-                                                src={item.imageUrl}
+                                                src={optimizeImageUrl(item.imageUrl, 120)}
                                                 alt=""
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-contain p-1 mix-blend-multiply transition-transform group-hover:scale-105"
                                             />
                                         ) : (
