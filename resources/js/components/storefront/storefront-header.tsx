@@ -30,6 +30,7 @@ interface MegaMenuCardItem {
 
 interface DesktopMegaDropdownProps {
     label: string;
+    href?: string;
     title: string;
     subtitle: string;
     viewAllHref?: string;
@@ -115,6 +116,7 @@ function HeaderLink({
 
 function DesktopMegaDropdown({
     label,
+    href = '/products',
     title,
     subtitle,
     viewAllHref = '/products',
@@ -134,19 +136,30 @@ function DesktopMegaDropdown({
 
     return (
         <li ref={dropdownRef} className="relative" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
-            <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={onToggle}
-                className={`text-charcoal hover:text-forest flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent/50 ${
-                    isActive || isOpen ? 'text-forest decoration-leaf underline decoration-2 underline-offset-8' : ''
-                }`}
-            >
-                <Icon aria-hidden="true" className="text-leaf-ink size-4" />
-                <span>{label}</span>
-                <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
+            <div className="flex items-center rounded-lg transition-colors hover:bg-accent/50">
+                <Link
+                    href={href}
+                    onClick={onCloseAll}
+                    className={`text-charcoal hover:text-forest flex min-h-11 items-center gap-1.5 py-1 pl-2.5 pr-1 text-sm font-medium whitespace-nowrap transition-colors ${
+                        isActive || isOpen ? 'text-forest decoration-leaf underline decoration-2 underline-offset-8' : ''
+                    }`}
+                >
+                    <Icon aria-hidden="true" className="text-leaf-ink size-4" />
+                    <span>{label}</span>
+                </Link>
+                <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    aria-label={`Toggle ${label} menu`}
+                    onClick={onToggle}
+                    className={`text-charcoal hover:text-forest flex min-h-11 items-center pr-2 pl-0.5 transition-colors ${
+                        isActive || isOpen ? 'text-forest' : ''
+                    }`}
+                >
+                    <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+            </div>
 
             {isOpen ? (
                 <div
@@ -380,8 +393,9 @@ export function StorefrontHeader({
         <DesktopMegaDropdown
             key="nav-products-dropdown"
             label={label}
+            href="/products"
             title="Browse Products"
-            subtitle={`${resolvedProducts.length} active essentials across ${resolvedCategories.length} categories`}
+            subtitle={`Featured & popular essentials across ${resolvedCategories.length} categories`}
             viewAllHref="/products"
             icon={Package}
             items={productCards}

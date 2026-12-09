@@ -64,7 +64,7 @@ export function StorefrontCatalogExplorer({
 
         const qs = params.toString();
         const target = qs ? `${basePath}?${qs}` : basePath;
-        window.history.replaceState(null, '', target);
+        window.history.replaceState(window.history.state, '', target);
     }
 
     function updateFilters(

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
 import { buildExplorerUrl } from '../services/catalogService';
 import type { CatalogFilterState, CatalogMarketplaceFilter, CatalogSortOption, ExplorerProduct } from '../types';
 
@@ -41,6 +42,24 @@ export function useCatalogExplorer({
     const hasInitialAdvanced = initialMarketplace !== 'ALL' || initialFeaturedOnly || initialSort !== 'default';
     const [showAdvanced, setShowAdvanced] = useState(hasInitialAdvanced);
 
+    useEffect(() => {
+        setQuery(initialQuery);
+        setCategorySlug(initialCategory);
+        setMarketplace(initialMarketplace);
+        setFeaturedOnly(initialFeaturedOnly);
+        setSortBy(initialSort);
+        setShowAdvanced(initialMarketplace !== 'ALL' || initialFeaturedOnly || initialSort !== 'default');
+        setPageState(getInitialPageFromUrl(pageSize));
+    }, [initialQuery, initialCategory, initialMarketplace, initialFeaturedOnly, initialSort, pageSize]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const removeListener = router.on('navigate', () => {
+            setPageState(getInitialPageFromUrl(pageSize));
+        });
+        return () => removeListener();
+    }, [pageSize]);
+
     const currentFilters = (): CatalogFilterState => ({
         q: query,
         category: categorySlug,
@@ -51,7 +70,7 @@ export function useCatalogExplorer({
 
     const syncUrl = (filters: CatalogFilterState, nextPage: number) => {
         if (typeof window !== 'undefined') {
-            window.history.replaceState(null, '', buildExplorerUrl(basePath, filters, pageSize > 0 ? nextPage : 1));
+            window.history.replaceState(window.history.state, '', buildExplorerUrl(basePath, filters, pageSize > 0 ? nextPage : 1));
         }
     };
 

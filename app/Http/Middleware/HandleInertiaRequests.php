@@ -80,6 +80,7 @@ final class HandleInertiaRequests extends Middleware
                 ->orderByDesc('is_featured')
                 ->orderBy('sort_order')
                 ->orderBy('name')
+                ->limit(24)
                 ->get(['id', 'name', 'slug', 'thumbnail_url', 'category_id', 'is_featured'])
                 ->map(fn (Product $p): array => [
                     'id' => (string) $p->id,

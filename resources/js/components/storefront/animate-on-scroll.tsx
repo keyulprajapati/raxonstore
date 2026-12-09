@@ -53,7 +53,7 @@ export function AnimateOnScroll({
                     }
                 }
             },
-            { threshold: 0.05, rootMargin: '0px 0px -16px 0px' },
+            { threshold: 0, rootMargin: '0px 0px 40px 0px' },
         );
 
         observer.observe(el);
