@@ -68,7 +68,7 @@ export function MobileNav({ brandName, navLinks, ctaLabel, ctaHref }: MobileNavP
                             key={`${item.href}-${idx}`}
                             href={item.href}
                             onNavigate={close}
-                            className="rounded-md px-3 py-3 text-foreground transition-colors hover:bg-muted"
+                            className="rounded-md px-3 py-3 text-foreground transition-colors hover:bg-surface-muted"
                         >
                             {item.label}
                         </NavAnchor>
