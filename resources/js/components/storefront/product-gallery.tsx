@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Expand, Package, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { optimizeImageUrl } from '@/lib/images';
+import { getCanonicalImageKey, getImageResolutionScore, optimizeImageUrl } from '@/lib/images';
 import { cn } from '@/lib/utils';
 
 interface GalleryImage {
@@ -16,16 +16,25 @@ interface ProductGalleryProps {
 
 export function ProductGallery({ thumbnailUrl, images, productName }: ProductGalleryProps) {
     const allImages: GalleryImage[] = [];
-    const seen = new Set<string>();
+    const seenIndexByKey = new Map<string, number>();
 
-    if (thumbnailUrl) {
-        seen.add(thumbnailUrl);
-        allImages.push({ url: thumbnailUrl, alt: productName });
-    }
-    for (const img of images) {
-        if (img.url && !seen.has(img.url)) {
-            seen.add(img.url);
+    const candidates: GalleryImage[] = [
+        ...(thumbnailUrl ? [{ url: thumbnailUrl, alt: productName }] : []),
+        ...images.filter((img) => Boolean(img.url)),
+    ];
+
+    for (const img of candidates) {
+        const key = getCanonicalImageKey(img.url);
+        const existingIdx = seenIndexByKey.get(key);
+
+        if (existingIdx === undefined) {
+            seenIndexByKey.set(key, allImages.length);
             allImages.push(img);
+            continue;
+        }
+
+        if (getImageResolutionScore(img.url) > getImageResolutionScore(allImages[existingIdx].url)) {
+            allImages[existingIdx] = img;
         }
     }
 

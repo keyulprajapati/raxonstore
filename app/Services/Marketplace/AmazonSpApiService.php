@@ -327,16 +327,33 @@ class AmazonSpApiService
                 $desc = $candidate !== '' ? $candidate : null;
             }
 
-            $images = [];
+            $imagesByKey = [];
             foreach ((array) $res->json('images', []) as $group) {
                 foreach ((array) ($group['images'] ?? []) as $img) {
                     $link = trim((string) ($img['link'] ?? ''));
                     $variant = strtoupper((string) ($img['variant'] ?? ''));
-                    if ($link !== '' && ($variant === 'MAIN' || str_starts_with($variant, 'PT'))) {
-                        $images[] = $link;
+                    if ($link === '' || ($variant !== 'MAIN' && ! str_starts_with($variant, 'PT'))) {
+                        continue;
+                    }
+
+                    $canonical = preg_replace('/\._[^\/]+_\.(jpg|jpeg|png|webp)(\?.*)?$/i', '.$1', $link) ?? $link;
+                    $pixels = ((int) ($img['width'] ?? 0)) * ((int) ($img['height'] ?? 0));
+                    if ($pixels > 0) {
+                        $score = $pixels;
+                    } elseif (preg_match('/\._[^\/]+_\./', $link) !== 1) {
+                        $score = PHP_INT_MAX;
+                    } elseif (preg_match('/\._[^\/]*?(?:SL|SX|SY|SR|UX|UY|SS)(\d+)/i', $link, $m) === 1) {
+                        $score = ((int) $m[1]) * ((int) $m[1]);
+                    } else {
+                        $score = 100;
+                    }
+
+                    if (! isset($imagesByKey[$canonical]) || $score > $imagesByKey[$canonical]['score']) {
+                        $imagesByKey[$canonical] = ['url' => $link, 'score' => $score];
                     }
                 }
             }
+            $images = array_map(static fn (array $entry): string => $entry['url'], array_values($imagesByKey));
 
             $categoryName = null;
             $browseName = trim((string) $res->json('summaries.0.browseClassification.displayName', ''));
@@ -352,7 +369,7 @@ class AmazonSpApiService
             return [
                 'description' => $desc,
                 'highlights' => array_slice(array_values(array_unique($bullets)), 0, 8),
-                'images' => array_slice(array_values(array_unique($images)), 0, 6),
+                'images' => array_slice($images, 0, 8),
                 'categoryName' => $categoryName,
             ];
         } catch (\Throwable) {

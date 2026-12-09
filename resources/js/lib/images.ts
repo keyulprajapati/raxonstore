@@ -18,3 +18,31 @@ export function optimizeImageUrl(url: string | null | undefined, maxDimension: n
 
     return `${base}._AC_SL${clamped}_QL80_.${ext}${query}`;
 }
+
+/**
+ * Canonical image identifier (strips Amazon CDN resize suffixes so `_SL75_` and full-size match).
+ */
+export function getCanonicalImageKey(url: string): string {
+    const trimmed = url.trim();
+    const match = AMAZON_IMAGE_RE.exec(trimmed);
+    if (!match) return trimmed;
+
+    return match[1].toLowerCase();
+}
+
+/**
+ * Estimate image resolution priority so full-size/larger variants always win over tiny thumbnails.
+ */
+export function getImageResolutionScore(url: string): number {
+    const trimmed = url.trim();
+    const match = AMAZON_IMAGE_RE.exec(trimmed);
+    if (!match) return 1;
+
+    // Raw Amazon URL without a `._..._` modifier is full original resolution
+    if (!/\._[^/]+_\./.test(trimmed)) {
+        return Number.MAX_SAFE_INTEGER;
+    }
+
+    const sizeMatch = /\._[^/]*?(?:SL|SX|SY|SR|UX|UY|SS)(\d+)/i.exec(trimmed);
+    return sizeMatch ? Number(sizeMatch[1]) : 100;
+}
