@@ -4,6 +4,7 @@ import { getCoreRowModel, useLegacyTable, type LegacyColumnDef } from '@tanstack
 import { ExternalLink, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { AdminPagination } from '@/components/admin/admin-pagination';
+import { AdminProductThumb } from '@/components/admin/admin-product-thumb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -66,17 +67,13 @@ export function ProductsTable({
                 cell: ({ row }) => {
                     const item = row.original;
                     return (
-                        <div className="flex items-center gap-2.5">
-                            <img
-                                src={item.thumbnailUrl}
-                                alt={item.name}
-                                className="h-8 w-8 shrink-0 rounded border border-border bg-canvas object-contain"
-                            />
+                        <div className="flex items-center gap-3 py-1">
+                            <AdminProductThumb src={item.thumbnailUrl} alt={item.name} className="h-9 w-9" />
                             <div className="min-w-0">
                                 <Link href={adminRoutes.productEdit(item.id)} className="block max-w-[300px] truncate font-medium text-foreground hover:text-primary">
                                     {item.name}
                                 </Link>
-                                <span className="block max-w-[260px] truncate text-[11px] text-muted-foreground">/{item.slug}</span>
+                                <span className="block max-w-[260px] truncate text-xs text-muted-foreground">/{item.slug}</span>
                             </div>
                         </div>
                     );

@@ -19,8 +19,8 @@ export function ClickEventsTable({ clicks, page, pageSize, total }: ClickEventsT
 
     return (
         <Card className="border-border shadow-none">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Recent Marketplace Click Events</CardTitle>
+            <CardHeader className="border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">Recent Marketplace Click Events</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
                 {total === 0 ? (

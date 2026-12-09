@@ -30,8 +30,8 @@ export function CategoryTableCard({
 }: CategoryTableCardProps) {
     return (
         <Card className="border-border shadow-none lg:col-span-7">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Product Categories ({totalCount})</CardTitle>
+            <CardHeader className="border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">Product Categories ({totalCount})</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
                 <div className="overflow-x-auto">

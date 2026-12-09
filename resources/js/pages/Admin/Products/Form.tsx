@@ -45,41 +45,41 @@ export default function Form({ mode, productId, initialValues, categories, media
 
     return (
         <AdminLayout title={mode === 'create' ? 'Create Product' : 'Edit Product'}>
-            <form onSubmit={submit} className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-white px-4 py-3">
+            <form onSubmit={submit} className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white px-5 py-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                        <Link href={adminRoutes.products()} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 text-xs')}>
-                            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                        <Link href={adminRoutes.products()} className={cn(buttonVariants({ variant: 'outline' }), 'h-9 px-3 text-xs font-medium')}>
+                            <ArrowLeft className="mr-1.5 h-4 w-4" />
                             Back
                         </Link>
                         <div>
-                            <p className="font-heading text-sm font-semibold text-foreground">
+                            <p className="font-heading text-base font-semibold text-foreground">
                                 {mode === 'create' ? 'Create New Product' : 'Edit Product'}
                             </p>
-                            <p className="text-[11px] text-muted-foreground">Changes reflect in the real-time preview panel on the right.</p>
+                            <p className="text-xs text-muted-foreground">Changes reflect in the real-time preview panel on the right.</p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                         {mode === 'edit' && form.data.slug ? (
                             <a
                                 href={storefrontRoutes.productShow(form.data.slug)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 text-xs')}
+                                className={cn(buttonVariants({ variant: 'outline' }), 'h-9 px-3.5 text-xs font-medium')}
                             >
                                 Open Live Page
                             </a>
                         ) : null}
-                        <Button type="submit" disabled={form.processing} size="sm" className="h-8 text-xs">
-                            <Save className="mr-1.5 h-3.5 w-3.5" />
+                        <Button type="submit" disabled={form.processing} className="h-9 px-4 text-xs font-medium">
+                            <Save className="mr-1.5 h-4 w-4" />
                             {form.processing ? 'Saving...' : mode === 'create' ? 'Publish Product' : 'Save Changes'}
                         </Button>
                     </div>
                 </div>
 
-                <div className="grid items-start gap-4 xl:grid-cols-12">
-                    <div className="space-y-4 xl:col-span-7">
+                <div className="grid items-start gap-6 xl:grid-cols-12">
+                    <div className="space-y-6 xl:col-span-7">
                         <ProductBasicDetailsCard form={form} categories={categories} onGenerateSlug={generateSlug} />
                         <ProductMarketplaceLinksCard form={form} />
                         <ProductMediaCard

@@ -34,22 +34,22 @@ export default function Sitemaps({
 
     return (
         <AdminLayout title="Sitemap Manager">
-            <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-white p-4">
-                    <div>
-                        <h2 className="font-heading text-[15px] font-semibold">Dynamic XML Sitemap Controls</h2>
+            <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-white px-6 py-4">
+                    <div className="space-y-1">
+                        <h2 className="font-heading text-base font-semibold">Dynamic XML Sitemap Controls</h2>
                         <p className="text-xs text-muted-foreground">
                             {activeCount} URL(s) currently emitted at <code className="text-foreground">{siteUrl.replace(/\/+$/, '')}/sitemap.xml</code>
                         </p>
                     </div>
 
-                    <a href={storefrontRoutes.sitemapXml()} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 text-xs')}>
+                    <a href={storefrontRoutes.sitemapXml()} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-9 px-3.5 text-xs font-medium')}>
                         Open Live /sitemap.xml
                         <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
                     </a>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-12">
+                <div className="grid gap-6 lg:grid-cols-12">
                     <SitemapRoutesTable
                         rows={pagedRows}
                         totalCount={rows.length}

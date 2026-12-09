@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
+import { AdminProductThumb } from '@/components/admin/admin-product-thumb';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,38 +10,34 @@ import type { TopProductStat } from '../types';
 
 export function TopProductsTable({ products }: { products: TopProductStat[] }) {
     return (
-        <Card className="border-border shadow-none lg:col-span-7">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3.5">
-                <CardTitle className="font-heading text-[15px] font-semibold">Catalog Products</CardTitle>
-                <Link href={adminRoutes.products()} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-8 text-xs')}>
+        <Card className="flex h-full flex-col border-border shadow-none lg:col-span-7">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">Top Clicked Products</CardTitle>
+                <Link href={adminRoutes.products()} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-8 text-xs font-medium')}>
                     View all
                     <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
                 </Link>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="flex-1 p-0">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-[13px]">
+                    <table className="w-full text-sm">
                         <thead>
-                            <tr className="h-[34px] border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
-                                <th className="px-4">Product</th>
+                            <tr className="h-10 border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
+                                <th className="px-6">Product</th>
                                 <th className="px-3">Status</th>
-                                <th className="px-3">Marketplaces</th>
-                                <th className="px-4 text-right">Clicks</th>
+                                <th className="px-3">Link</th>
+                                <th className="px-6 text-right">Clicks</th>
                             </tr>
                         </thead>
                         <tbody>
                             {products.map((product) => (
-                                <tr key={product.id} className="h-[36px] border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
-                                    <td className="px-4 py-2">
+                                <tr key={product.id} className="h-14 border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
+                                    <td className="px-6 py-2.5">
                                         <Link
                                             href={adminRoutes.productEdit(product.id)}
-                                            className="flex items-center gap-2.5 font-medium text-foreground hover:text-primary"
+                                            className="flex items-center gap-3 font-medium text-foreground hover:text-primary"
                                         >
-                                            <img
-                                                src={product.thumbnailUrl}
-                                                alt={product.name}
-                                                className="h-7 w-7 shrink-0 rounded border border-border bg-canvas object-contain"
-                                            />
+                                            <AdminProductThumb src={product.thumbnailUrl} alt={product.name} className="h-9 w-9" />
                                             <span className="max-w-[260px] truncate">{product.name}</span>
                                         </Link>
                                     </td>
@@ -54,9 +51,13 @@ export function TopProductsTable({ products }: { products: TopProductStat[] }) {
                                         </Badge>
                                     </td>
                                     <td className="px-3 text-xs text-muted-foreground">
-                                        {product.amazonUrl ? 'Amazon' : 'None'}
+                                        {product.amazonUrl ? (
+                                            <Badge className="rounded-full bg-[#E8F5EE] text-[10px] text-[#157A4A]">Amazon</Badge>
+                                        ) : (
+                                            <span className="text-xs text-muted-foreground">None</span>
+                                        )}
                                     </td>
-                                    <td className="px-4 text-right font-medium tabular-nums">{product.clickCount}</td>
+                                    <td className="px-6 text-right font-semibold tabular-nums">{product.clickCount}</td>
                                 </tr>
                             ))}
                         </tbody>

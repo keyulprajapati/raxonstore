@@ -28,18 +28,19 @@ export function SitemapCustomUrlFormCard({
 }: SitemapCustomUrlFormCardProps) {
     return (
         <Card className="border-border shadow-none lg:col-span-4">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Add Custom Sitemap URL</CardTitle>
+            <CardHeader className="border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">Add Custom Sitemap URL</CardTitle>
             </CardHeader>
-            <CardContent className="p-4">
-                <form onSubmit={onSubmit} className="space-y-3">
+            <CardContent className="p-6">
+                <form onSubmit={onSubmit} className="space-y-4">
                     <div className="space-y-1.5">
-                        <Label className="text-xs">Path *</Label>
+                        <Label className="text-sm font-medium">Path *</Label>
                         <RouteSelect
                             value={form.data.path}
                             options={availableRoutes}
                             isCustomSelected={selectedPresetPath === '__custom__'}
                             allowCustom
+                            className="h-10 px-3 text-sm"
                             onSelectCustom={() => onPresetPathChange('__custom__')}
                             onChange={(path) => onPresetPathChange(path)}
                         />
@@ -50,24 +51,24 @@ export function SitemapCustomUrlFormCard({
                                 onChange={(e) => form.setData('path', e.target.value)}
                                 required
                                 placeholder="/custom-landing-page"
-                                className="h-8 font-mono text-xs"
+                                className="h-10 font-mono text-sm"
                             />
                         ) : null}
                     </div>
 
-                    <div className="space-y-1">
-                        <Label className="text-xs">Label</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-sm font-medium">Label</Label>
                         <Input
                             value={form.data.label}
                             onChange={(e) => form.setData('label', e.target.value)}
                             placeholder="Laptop Tables Collection"
-                            className="h-8 text-xs"
+                            className="h-10 text-sm"
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                            <Label className="text-xs">Priority</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-sm font-medium">Priority</Label>
                             <Input
                                 type="number"
                                 step="0.1"
@@ -75,13 +76,13 @@ export function SitemapCustomUrlFormCard({
                                 max="1"
                                 value={form.data.priority}
                                 onChange={(e) => form.setData('priority', Number(e.target.value))}
-                                className="h-8 text-xs tabular-nums"
+                                className="h-10 text-sm tabular-nums"
                             />
                         </div>
-                        <div className="space-y-1">
-                            <Label className="text-xs">Frequency</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-sm font-medium">Frequency</Label>
                             <Select value={form.data.change_freq} onValueChange={(val) => val && form.setData('change_freq', val)}>
-                                <SelectTrigger className="h-8 text-xs">
+                                <SelectTrigger className="h-10 text-sm">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>

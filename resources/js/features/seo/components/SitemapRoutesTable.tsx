@@ -35,8 +35,8 @@ export function SitemapRoutesTable({
 }: SitemapRoutesTableProps) {
     return (
         <Card className="border-border shadow-none lg:col-span-8">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">All Managed Routes ({totalCount})</CardTitle>
+            <CardHeader className="border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">All Managed Routes ({totalCount})</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
                 <div className="overflow-x-auto">
