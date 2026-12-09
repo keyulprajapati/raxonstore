@@ -77,6 +77,15 @@ final class EloquentAnalyticsRepository implements AnalyticsRepositoryInterface
             ->get();
     }
 
+    public function paginateTopProducts(int $page, int $pageSize): LengthAwarePaginator
+    {
+        return Product::query()
+            ->with('category:id,name,slug')
+            ->orderByDesc('click_count')
+            ->orderBy('sort_order')
+            ->paginate($pageSize, ['*'], 'page', $page);
+    }
+
     public function listRecentActivities(int $limit = 8): Collection
     {
         return ActivityLog::query()

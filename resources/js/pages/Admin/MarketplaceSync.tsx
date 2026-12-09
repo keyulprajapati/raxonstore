@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { BookOpen, CheckCircle2, Download, ExternalLink, Eye, EyeOff, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
 import { useState } from 'react';
+import { AdminPagination } from '@/components/admin/admin-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { usePermissions } from '@/hooks/use-permissions';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import { formatShortDateTime } from '@/lib/formatters';
+import { formatDateTimeWithSeconds, formatShortDateTime } from '@/lib/formatters';
 import { adminRoutes } from '@/lib/routes';
 
 interface ConnectionItem {
@@ -402,11 +403,25 @@ function AmazonGuideCard() {
 export default function MarketplaceSync({
     connections,
     logs,
+    logsPage = 1,
+    logsPageSize = 10,
+    logsTotal = logs.length,
 }: {
     connections: ConnectionItem[];
     logs: SyncLogItem[];
+    logsPage?: number;
+    logsPageSize?: number;
+    logsTotal?: number;
 }) {
     const { canManage } = usePermissions();
+
+    const navigateLogs = (nextPage: number, nextPageSize: number) => {
+        router.get(
+            adminRoutes.marketplaceSync(),
+            { page: nextPage, pageSize: nextPageSize },
+            { preserveScroll: true, preserveState: true },
+        );
+    };
 
     return (
         <AdminLayout title="Marketplace Sync">
@@ -424,56 +439,75 @@ export default function MarketplaceSync({
                         <CardTitle className="font-heading text-base font-semibold">Recent Sync Runs</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
-                        {logs.length === 0 ? (
+                        {logsTotal === 0 ? (
                             <div className="p-8 text-center text-sm text-muted-foreground">
                                 No sync runs recorded yet. Save your API credentials above and click <strong>Sync Now</strong>.
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full min-w-[680px] text-sm">
-                                    <thead>
-                                        <tr className="h-10 border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
-                                            <th className="px-4">Platform</th>
-                                            <th className="px-3">Trigger</th>
-                                            <th className="px-3">Status</th>
-                                            <th className="px-3 text-right">Fetched</th>
-                                            <th className="px-3 text-right">Created</th>
-                                            <th className="px-3 text-right">Updated</th>
-                                            <th className="px-3">Time</th>
-                                            <th className="px-4">Details</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {logs.map((log) => (
-                                            <tr key={log.id} className="h-12 border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
-                                                <td className="px-4 font-medium">{log.platform}</td>
-                                                <td className="px-3 capitalize text-muted-foreground">{log.triggered_by}</td>
-                                                <td className="px-3">
-                                                    {log.status === 'SUCCESS' ? (
-                                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#157A4A]">
-                                                            <CheckCircle2 className="h-3.5 w-3.5" />
-                                                            Success
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-destructive">
-                                                            <XCircle className="h-3.5 w-3.5" />
-                                                            {log.status}
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-3 text-right tabular-nums">{log.fetched_count}</td>
-                                                <td className="px-3 text-right tabular-nums">{log.created_count}</td>
-                                                <td className="px-3 text-right tabular-nums">{log.updated_count}</td>
-                                                <td className="px-3 text-xs tabular-nums text-muted-foreground">
-                                                    {log.started_at ? formatShortDateTime(log.started_at) : '—'}
-                                                </td>
-                                                <td className="max-w-[260px] truncate px-4 text-xs text-muted-foreground" title={log.error_message || ''}>
-                                                    {log.error_message || 'Completed'}
-                                                </td>
+                            <div>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full min-w-[820px] text-sm">
+                                        <thead>
+                                            <tr className="h-10 border-b border-border bg-canvas text-left text-xs font-medium text-muted-foreground">
+                                                <th className="px-4">Platform</th>
+                                                <th className="px-3">Trigger</th>
+                                                <th className="px-3">Status</th>
+                                                <th className="px-3 text-right">Fetched</th>
+                                                <th className="px-3 text-right">Created</th>
+                                                <th className="px-3 text-right">Updated</th>
+                                                <th className="px-3">Start Time</th>
+                                                <th className="px-3">End Time</th>
+                                                <th className="px-4">Details</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {logs.map((log) => (
+                                                <tr key={log.id} className="h-12 border-b border-border last:border-b-0 hover:bg-[#FAFBFA]">
+                                                    <td className="px-4 font-medium">{log.platform}</td>
+                                                    <td className="px-3 capitalize text-muted-foreground">{log.triggered_by}</td>
+                                                    <td className="px-3">
+                                                        {log.status === 'SUCCESS' ? (
+                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#157A4A]">
+                                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                Success
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-destructive">
+                                                                <XCircle className="h-3.5 w-3.5" />
+                                                                {log.status}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-3 text-right tabular-nums">{log.fetched_count}</td>
+                                                    <td className="px-3 text-right tabular-nums">{log.created_count}</td>
+                                                    <td className="px-3 text-right tabular-nums">{log.updated_count}</td>
+                                                    <td className="whitespace-nowrap px-3 text-xs tabular-nums text-muted-foreground">
+                                                        {formatDateTimeWithSeconds(log.started_at)}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 text-xs tabular-nums text-muted-foreground">
+                                                        {log.finished_at
+                                                            ? formatDateTimeWithSeconds(log.finished_at)
+                                                            : log.status === 'RUNNING'
+                                                              ? 'Running...'
+                                                              : '—'}
+                                                    </td>
+                                                    <td className="max-w-[240px] truncate px-4 text-xs text-muted-foreground" title={log.error_message || ''}>
+                                                        {log.error_message || 'Completed'}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <AdminPagination
+                                    page={logsPage}
+                                    pageSize={logsPageSize}
+                                    totalItems={logsTotal}
+                                    pageSizeOptions={[10, 20, 50, 100]}
+                                    onPageChange={(nextPage) => navigateLogs(nextPage, logsPageSize)}
+                                    onPageSizeChange={(nextSize) => navigateLogs(1, nextSize)}
+                                />
                             </div>
                         )}
                     </CardContent>

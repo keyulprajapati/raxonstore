@@ -39,7 +39,12 @@ export default function Dashboard({ stats }: { stats: DashboardStats }) {
                 </div>
 
                 <div className="grid gap-5 lg:grid-cols-12">
-                    <TopProductsTable products={stats.topProducts} />
+                    <TopProductsTable
+                        products={stats.topProducts}
+                        page={stats.topProductsPage}
+                        pageSize={stats.topProductsPageSize}
+                        total={stats.topProductsTotal}
+                    />
                     <RecentActivityFeed activities={stats.recentActivities} />
                 </div>
             </div>

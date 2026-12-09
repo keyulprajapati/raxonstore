@@ -24,13 +24,17 @@ final readonly class AnalyticsService
     /**
      * @return array<string, mixed>
      */
-    public function getDashboardStats(): array
+    public function getDashboardStats(int $topProductsPage = 1, int $topProductsPageSize = 5): array
     {
         $since = now()->subDays(self::CLICK_CHART_DAYS);
 
         $productCounts = $this->productRepository->statusCounts();
         $clickCounts = $this->analyticsRepository->clickCountsByPlatform();
         $clicksLast14Days = $this->analyticsRepository->getClicksSince($since);
+        $topProductsPaginator = $this->analyticsRepository->paginateTopProducts(
+            page: max(1, $topProductsPage),
+            pageSize: min(100, max(1, $topProductsPageSize)),
+        );
 
         return [
             'totalProducts' => $productCounts['ALL'],
@@ -38,7 +42,10 @@ final readonly class AnalyticsService
             'draftProducts' => $productCounts['DRAFT'],
             'totalClicks' => $clickCounts['TOTAL'],
             'amazonClicks' => $clickCounts['AMAZON'],
-            'topProducts' => $this->analyticsRepository->listTopProducts(5),
+            'topProducts' => $topProductsPaginator->items(),
+            'topProductsPage' => $topProductsPaginator->currentPage(),
+            'topProductsPageSize' => $topProductsPaginator->perPage(),
+            'topProductsTotal' => $topProductsPaginator->total(),
             'recentActivities' => $this->analyticsRepository->listRecentActivities(8),
             'chartData' => $this->buildChartData($clicksLast14Days),
             'indexedPagesCount' => $this->analyticsRepository->countIndexedProducts(),

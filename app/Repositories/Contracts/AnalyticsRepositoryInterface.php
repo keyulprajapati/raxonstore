@@ -39,6 +39,8 @@ interface AnalyticsRepositoryInterface
      */
     public function listTopProducts(int $limit = 5): Collection;
 
+    public function paginateTopProducts(int $page, int $pageSize): LengthAwarePaginator;
+
     /**
      * @return Collection<int, ActivityLog>
      */

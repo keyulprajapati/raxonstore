@@ -31,6 +31,9 @@ export interface DashboardStats {
     mediaCount: number;
     chartData: ClicksDayPoint[];
     topProducts: TopProductStat[];
+    topProductsPage: number;
+    topProductsPageSize: number;
+    topProductsTotal: number;
     recentActivities: ActivityLogItem[];
 }
 

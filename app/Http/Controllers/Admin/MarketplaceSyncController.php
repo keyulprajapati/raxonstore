@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\DTOs\Analytics\PaginationQueryData;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Jobs\SyncMarketplaceProductsJob;
@@ -57,10 +58,13 @@ class MarketplaceSyncController extends Controller
             })
             ->values();
 
-        $logs = MarketplaceSyncLog::query()
+        $pagination = PaginationQueryData::fromRequest($request, 10);
+
+        $logsPaginator = MarketplaceSyncLog::query()
             ->latest('id')
-            ->limit(15)
-            ->get()
+            ->paginate($pagination->pageSize, ['*'], 'page', $pagination->page);
+
+        $logs = collect($logsPaginator->items())
             ->map(fn (MarketplaceSyncLog $log): array => [
                 'id' => $log->id,
                 'platform' => $log->platform,
@@ -79,6 +83,9 @@ class MarketplaceSyncController extends Controller
         return Inertia::render('Admin/MarketplaceSync', [
             'connections' => $connections,
             'logs' => $logs,
+            'logsPage' => $logsPaginator->currentPage(),
+            'logsPageSize' => $logsPaginator->perPage(),
+            'logsTotal' => $logsPaginator->total(),
         ]);
     }
 

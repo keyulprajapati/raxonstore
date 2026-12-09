@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\DTOs\Analytics\PaginationQueryData;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Analytics\ActivityLogResource;
 use App\Http\Resources\Analytics\TopProductResource;
@@ -23,7 +24,8 @@ final class DashboardController extends Controller
     {
         Gate::authorize('admin-panel');
 
-        $stats = $this->analyticsService->getDashboardStats();
+        $pagination = PaginationQueryData::fromRequest($request, 5);
+        $stats = $this->analyticsService->getDashboardStats($pagination->page, $pagination->pageSize);
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
@@ -36,6 +38,9 @@ final class DashboardController extends Controller
                 'mediaCount' => $stats['mediaCount'],
                 'chartData' => $stats['chartData'],
                 'topProducts' => TopProductResource::collection($stats['topProducts'])->resolve($request),
+                'topProductsPage' => $stats['topProductsPage'],
+                'topProductsPageSize' => $stats['topProductsPageSize'],
+                'topProductsTotal' => $stats['topProductsTotal'],
                 'recentActivities' => ActivityLogResource::collection($stats['recentActivities'])->resolve($request),
             ],
         ]);

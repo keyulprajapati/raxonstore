@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\MarketplaceConnection;
+use App\Models\MarketplaceSyncLog;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -197,6 +198,51 @@ final class MarketplaceSyncTest extends TestCase
                 ->where('connections.0.fields.refresh_token', '')
                 ->where('connections.0.fields.has_client_secret', true)
                 ->where('connections.0.fields.has_refresh_token', true)
+            );
+    }
+
+    public function test_sync_logs_and_dashboard_top_products_are_paginated_with_timestamps(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+
+        for ($i = 1; $i <= 12; $i++) {
+            MarketplaceSyncLog::query()->create([
+                'platform' => 'AMAZON',
+                'triggered_by' => 'manual',
+                'status' => 'SUCCESS',
+                'fetched_count' => $i,
+                'created_count' => 1,
+                'updated_count' => 0,
+                'skipped_count' => 0,
+                'started_at' => now()->subMinutes(20 - $i),
+                'finished_at' => now()->subMinutes(20 - $i)->addSeconds(15),
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.marketplace-sync.index', ['page' => 2, 'pageSize' => 10]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/MarketplaceSync')
+                ->has('logs', 2)
+                ->where('logsPage', 2)
+                ->where('logsPageSize', 10)
+                ->where('logsTotal', 12)
+                ->where('logs.0.started_at', fn ($v) => is_string($v) && $v !== '')
+                ->where('logs.0.finished_at', fn ($v) => is_string($v) && $v !== '')
+            );
+
+        Product::factory()->count(7)->create(['status' => \App\Enums\ProductStatus::ACTIVE]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard', ['page' => 2, 'pageSize' => 5]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Dashboard')
+                ->has('stats.topProducts', 2)
+                ->where('stats.topProductsPage', 2)
+                ->where('stats.topProductsPageSize', 5)
+                ->where('stats.topProductsTotal', 7)
             );
     }
 }

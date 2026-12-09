@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
+import { AdminPagination } from '@/components/admin/admin-pagination';
 import { AdminProductThumb } from '@/components/admin/admin-product-thumb';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -8,7 +9,25 @@ import { adminRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import type { TopProductStat } from '../types';
 
-export function TopProductsTable({ products }: { products: TopProductStat[] }) {
+export function TopProductsTable({
+    products,
+    page = 1,
+    pageSize = 5,
+    total = products.length,
+}: {
+    products: TopProductStat[];
+    page?: number;
+    pageSize?: number;
+    total?: number;
+}) {
+    const navigatePage = (nextPage: number, nextPageSize: number) => {
+        router.get(
+            adminRoutes.dashboard(),
+            { page: nextPage, pageSize: nextPageSize },
+            { preserveScroll: true, preserveState: true },
+        );
+    };
+
     return (
         <Card className="flex h-full flex-col border-border shadow-none lg:col-span-7">
             <CardHeader className="flex flex-row items-center justify-between border-b border-border px-6 py-4">
@@ -18,7 +37,7 @@ export function TopProductsTable({ products }: { products: TopProductStat[] }) {
                     <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
                 </Link>
             </CardHeader>
-            <CardContent className="flex-1 p-0">
+            <CardContent className="flex flex-1 flex-col justify-between p-0">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
@@ -63,6 +82,15 @@ export function TopProductsTable({ products }: { products: TopProductStat[] }) {
                         </tbody>
                     </table>
                 </div>
+
+                <AdminPagination
+                    page={page}
+                    pageSize={pageSize}
+                    totalItems={total}
+                    pageSizeOptions={[5, 10, 20, 50]}
+                    onPageChange={(nextPage) => navigatePage(nextPage, pageSize)}
+                    onPageSizeChange={(nextSize) => navigatePage(1, nextSize)}
+                />
             </CardContent>
         </Card>
     );

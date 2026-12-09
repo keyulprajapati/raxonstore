@@ -25,6 +25,20 @@ export function formatShortDateTime(iso: string): string {
     });
 }
 
+export function formatDateTimeWithSeconds(iso: string | null | undefined): string {
+    if (!iso) {
+        return '—';
+    }
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) {
+        return '—';
+    }
+    return parsed.toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'medium',
+    });
+}
+
 export function getInitials(name: string | null | undefined, fallback = 'R'): string {
     return (name || fallback)
         .split(' ')
