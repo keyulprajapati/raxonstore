@@ -6,16 +6,15 @@
 
 ## 1. Tech Stack & Verified Runtime / Package Versions
 
-### Runtime Environment
-| Component | Production Server (EC2) | Local Development Tested | Minimum Constraint |
+### Runtime Environment (Target: Hostinger PHP 8.4 + Apache)
+| Component | Target Server (Hostinger) | Local Development Tested | Minimum Constraint |
 |---|---|---|---|
-| **OS** | Ubuntu 24.04.5 LTS (`x86_64`) | Windows | — |
-| **PHP** | `8.4.28` (`php8.4-fpm`, GD, SQLite, OPcache) | `8.4.15` | `^8.2` |
-| **Composer** | `2.11.3` | Composer 2 | `2.x` |
-| **Node.js** | `v22.23.5` | `v22.19.0` | `20+` / `22` |
-| **npm** | `10.9.9` | `11.18.0` | `10+` |
-| **Web Server** | Nginx `1.24.0` (Ubuntu) | `php artisan serve` / Vite | — |
-| **Database** | SQLite (`database/database.sqlite`) | SQLite | SQLite / PostgreSQL |
+| **Web Server** | Apache (with `mod_rewrite` via `public/.htaccess`) | `php artisan serve` / Vite | Apache 2.4+ / Nginx |
+| **PHP** | `8.4` (`8.4.15` / `8.4.28`, GD, cURL, SQLite/MySQL, Zip) | `8.4.15` | `^8.4` |
+| **Composer** | `2.x` | `2.8.11` | `2.x` |
+| **Node.js** | `20+` / `22` (for Vite asset build) | `v22.19.0` | `20+` |
+| **npm** | `10+` | `11.18.0` | `10+` |
+| **Database** | SQLite (`database/database.sqlite`) or Hostinger MySQL | SQLite | SQLite / MySQL / PostgreSQL |
 
 ### Backend Packages (`composer.json`)
 | Package | Constraint | Locked / Verified Version | Purpose |
@@ -238,8 +237,9 @@ php artisan marketplace:sync
 - `GET /admin/login` — Admin login
 - `GET /admin/dashboard` — KPI overview & activity feed
 - `GET /admin/products`, `GET /admin/products/new`, `GET /admin/products/{product}` — Catalog CRUD & bulk status updates (`OWNER`/`ADMIN` for mutations)
-- `GET /admin/categories` — Category management & images
-- `GET /admin/marketplace-sync` — Database-backed Amazon SP-API credentials form, connection test (`Test`), manual queued sync (`Sync Now`), and sync run logs
+- `GET /admin/categories`, `GET /admin/categories/new`, `GET /admin/categories/{category}` — Category list & dedicated Create / Edit pages
+- `GET /admin/marketplace-sync` — Database-backed Amazon SP-API credentials form (with admin-only secret reveal), connection test (`Test`), manual queued sync (`Sync Now`), and paginated sync logs with start/end times
+- `GET /admin/manuals`, `/admin/guides/user-manual`, `/admin/guides/product-sync-logic` (plus `.pdf` downloads) — Non-technical module PDF manuals & Product Sync IF/ELSE logic reference
 - `GET /admin/guides/amazon-sync` & `/admin/guides/amazon-keys` (plus `.pdf` downloads) — Internal SP-API key setup documentation (`OWNER`/`ADMIN` only)
 - `GET /admin/seo`, `/admin/sitemaps`, `/admin/analytics`, `/admin/media`, `/admin/settings`
 
@@ -248,47 +248,34 @@ php artisan marketplace:sync
 
 ---
 
-## 7. Production Deployment (EC2 Reference)
+## 7. Production Deployment (Hostinger · PHP 8.4 + Apache)
 
-Production lives at `/var/www/radiant` on Ubuntu 24.04.5 LTS running Nginx `1.24.0`, PHP `8.4.28-FPM`, SQLite, and Supervisor.
+See also [readme.txt](readme.txt) at the repository root for a plain-text quick-reference of stack versions, required packages, and run commands.
 
-### Standard Deploy Procedure
+### Standard Hostinger / Apache Deploy Steps
+1. Point the domain/subdomain **Document Root** to `/public` (where `public/.htaccess` handles Apache `mod_rewrite` routing cleanly).
+2. Configure `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `AMAZON_SP_ENV=production`).
+3. Ensure `storage/`, `bootstrap/cache/`, and `database/database.sqlite` (when using SQLite) are writable by the PHP user.
+4. Run install, build, migrate, and cache commands:
+
 ```bash
-cd /var/www/radiant
 git pull origin main
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
-sudo -u www-data php artisan migrate --force
-sudo -u www-data php artisan optimize:clear
-sudo -u www-data php artisan optimize
-sudo supervisorctl restart radiant-worker:*
+php artisan migrate --force
+php artisan optimize:clear
+php artisan optimize
 ```
 
-> Make sure `database/database.sqlite`, `storage/`, and `bootstrap/cache/` remain writable by `www-data`.
-
-### Queue Worker (Supervisor)
-Configured at `/etc/supervisor/conf.d/radiant-worker.conf`:
-```ini
-[program:radiant-worker]
-process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/radiant/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
-autostart=true
-autorestart=true
-stopasgroup=true
-killasgroup=true
-user=www-data
-numprocs=1
-redirect_stderr=true
-stdout_logfile=/var/www/radiant/storage/logs/worker.log
-stopwaitsecs=3600
-```
-
-### Scheduler Cron (For Auto-Sync Frequency)
-If scheduled syncing (`hourly` / `daily` / `weekly` from `/admin/marketplace-sync`) is enabled, ensure `www-data` runs the Laravel scheduler every minute:
+### Cron Jobs (Hostinger hPanel)
+Configure both 1-minute cron jobs in Hostinger hPanel for automatic scheduled Amazon SP-API syncing and background job processing (or set `QUEUE_CONNECTION=sync` if running without a queue cron):
 ```cron
-* * * * * cd /var/www/radiant && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /home/USERNAME/domains/yourdomain.com/public_html && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /home/USERNAME/domains/yourdomain.com/public_html && php artisan queue:work database --stop-when-empty --tries=3 >> /dev/null 2>&1
 ```
 
-### Nginx Performance Configuration
-- `/etc/nginx/conf.d/radiant-gzip.conf` enables gzip (`level 5`, `min_length 1024`) for `text/plain`, `text/css`, `application/json`, `application/javascript`, `text/xml`, `application/xml`, `application/xml+rss`, `text/javascript`, `image/svg+xml`, and `font/woff2`.
-- `/etc/nginx/sites-available/radiant` serves `/var/www/radiant/public` via `unix:/run/php/php8.4-fpm.sock`, caches `/build/` for `1y` (`immutable`) and `/images/` & `/storage/` for `30d`.
+### Git Branch Workflow
+- `main`: Production-ready release branch
+- `dev`: Integration / active development branch
+
+> For Nginx + Supervisor deployments (e.g., Ubuntu VPS), configure Supervisor for `php artisan queue:work database --sleep=3 --tries=3 --max-time=3600` and cache `/build/` (`1y`) and `/images/` & `/storage/` (`30d`).
