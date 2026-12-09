@@ -29,7 +29,7 @@ final class StorefrontController extends Controller
         $categories = $this->productQuery->listActiveCategoriesWithCount();
         $products = $this->productQuery->paginate(new ProductFilterData(
             status: ProductStatus::ACTIVE->value,
-            pageSize: 200,
+            pageSize: 2000,
         ))->items();
 
         return Inertia::render('Storefront/Home', [
@@ -60,7 +60,7 @@ final class StorefrontController extends Controller
         $categories = $this->productQuery->listActiveCategoriesWithCount();
         $products = $this->productQuery->paginate(new ProductFilterData(
             status: ProductStatus::ACTIVE->value,
-            pageSize: 200,
+            pageSize: 2000,
         ))->items();
 
         return Inertia::render('Storefront/Products', [

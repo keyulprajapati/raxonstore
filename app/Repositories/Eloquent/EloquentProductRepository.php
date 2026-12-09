@@ -17,7 +17,7 @@ final class EloquentProductRepository implements ProductRepositoryInterface
 {
     public function paginate(ProductFilterData $filters): LengthAwarePaginator
     {
-        $pageSize = min(250, max(1, $filters->pageSize));
+        $pageSize = min(2000, max(1, $filters->pageSize));
 
         $query = Product::query()->with(['category:id,name,slug']);
 
