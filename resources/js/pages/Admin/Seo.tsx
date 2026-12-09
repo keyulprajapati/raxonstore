@@ -25,10 +25,10 @@ export default function Seo({
 
     return (
         <AdminLayout title="SEO Manager">
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div className="grid gap-6 lg:grid-cols-12">
                 <SeoPageListCard pages={pages} selectedId={form.data.id} onSelect={selectPage} />
 
-                <div className="space-y-4 lg:col-span-8">
+                <div className="space-y-6 lg:col-span-8">
                     <SeoSerpPreviewCard
                         cleanBaseUrl={cleanBase}
                         path={form.data.path}

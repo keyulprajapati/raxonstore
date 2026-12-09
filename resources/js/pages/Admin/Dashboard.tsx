@@ -16,12 +16,12 @@ import { cn } from '@/lib/utils';
 export default function Dashboard({ stats }: { stats: DashboardStats }) {
     return (
         <AdminLayout title="Dashboard">
-            <div className="space-y-4">
+            <div className="space-y-6">
                 <DashboardKpiGrid stats={stats} />
 
-                <div className="grid gap-3 lg:grid-cols-12">
+                <div className="grid gap-5 lg:grid-cols-12">
                     <Card className="border-border shadow-none lg:col-span-8">
-                        <CardHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3.5">
+                        <CardHeader className="flex flex-row items-center justify-between border-b border-border px-6 py-4">
                             <div>
                                 <CardTitle className="font-heading text-[15px] font-semibold">Marketplace Redirects (Last 14 Days)</CardTitle>
                                 <p className="text-xs text-muted-foreground">Outbound clicks via /go/[slug] to Amazon</p>
@@ -30,7 +30,7 @@ export default function Dashboard({ stats }: { stats: DashboardStats }) {
                                 Full Analytics
                             </Link>
                         </CardHeader>
-                        <CardContent className="p-4">
+                        <CardContent className="p-6">
                             <LazyClicksChart data={stats.chartData} />
                         </CardContent>
                     </Card>
@@ -38,7 +38,7 @@ export default function Dashboard({ stats }: { stats: DashboardStats }) {
                     <SeoStorageHealthCard indexedPagesCount={stats.indexedPagesCount} mediaCount={stats.mediaCount} />
                 </div>
 
-                <div className="grid gap-3 lg:grid-cols-12">
+                <div className="grid gap-5 lg:grid-cols-12">
                     <TopProductsTable products={stats.topProducts} />
                     <RecentActivityFeed activities={stats.recentActivities} />
                 </div>

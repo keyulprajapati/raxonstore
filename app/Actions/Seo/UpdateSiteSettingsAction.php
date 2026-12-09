@@ -8,6 +8,7 @@ use App\DTOs\Seo\SiteSettingsData;
 use App\Enums\ActivityAction;
 use App\Enums\ActivityEntity;
 use App\Events\SeoEntityMutated;
+use App\Models\PageSeo;
 use App\Models\SiteSetting;
 use App\Repositories\Contracts\SeoRepositoryInterface;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,16 @@ final readonly class UpdateSiteSettingsAction
         $settings = DB::transaction(function () use ($data): SiteSetting {
             $settings = $this->seoRepository->getOrCreateDefaultSettings();
             $settings->update($data->toPersistenceArray());
+
+            PageSeo::query()
+                ->where('page_key', 'home')
+                ->get()
+                ->each(function (PageSeo $homeSeo) use ($data): void {
+                    $homeSeo->update([
+                        'hero_headline' => $data->heroTitle,
+                        'hero_body' => $data->heroSubtitle,
+                    ]);
+                });
 
             return $settings;
         });

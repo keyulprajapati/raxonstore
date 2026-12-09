@@ -20,11 +20,11 @@ interface SeoPageEditorCardProps {
 export function SeoPageEditorCard({ form, cleanBaseUrl, mediaAssets, onSubmit }: SeoPageEditorCardProps) {
     return (
         <Card className="border-border shadow-none">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Edit SEO &amp; Hero Content — {form.data.title}</CardTitle>
+            <CardHeader className="border-b border-border px-6 py-4">
+                <CardTitle className="font-heading text-base font-semibold">Edit SEO &amp; Hero Content — {form.data.title}</CardTitle>
             </CardHeader>
-            <CardContent className="p-4">
-                <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
+            <CardContent className="p-6">
+                <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
                     <div className="space-y-1 sm:col-span-2">
                         <div className="flex justify-between">
                             <Label className="text-xs">SEO Title *</Label>
@@ -72,29 +72,29 @@ export function SeoPageEditorCard({ form, cleanBaseUrl, mediaAssets, onSubmit }:
                         />
                     </div>
 
-                    <div className="space-y-1 sm:col-span-2">
-                        <Label className="text-xs">Dynamic Page Headline</Label>
-                        <Input value={form.data.hero_headline} onChange={(e) => form.setData('hero_headline', e.target.value)} className="h-8 text-xs" />
+                    <div className="space-y-1.5 sm:col-span-2">
+                        <Label className="text-sm font-medium">Dynamic Page Headline</Label>
+                        <Input value={form.data.hero_headline} onChange={(e) => form.setData('hero_headline', e.target.value)} className="h-10 text-sm" />
                     </div>
 
-                    <div className="space-y-1 sm:col-span-2">
-                        <Label className="text-xs">Dynamic Page Intro Copy</Label>
-                        <Textarea rows={2} value={form.data.hero_body} onChange={(e) => form.setData('hero_body', e.target.value)} className="text-xs" />
+                    <div className="space-y-1.5 sm:col-span-2">
+                        <Label className="text-sm font-medium">Dynamic Page Intro Copy</Label>
+                        <Textarea rows={2} value={form.data.hero_body} onChange={(e) => form.setData('hero_body', e.target.value)} className="text-sm" />
                     </div>
 
-                    <div className="flex items-center justify-between rounded border border-border bg-canvas px-3 py-2">
-                        <span className="text-xs font-medium">Robots NoIndex</span>
+                    <div className="flex items-center justify-between rounded-lg border border-border bg-canvas px-4 py-3">
+                        <span className="text-sm font-medium">Robots NoIndex</span>
                         <Switch checked={form.data.no_index} onCheckedChange={(val) => form.setData('no_index', val)} />
                     </div>
 
-                    <div className="flex items-center justify-between rounded border border-border bg-canvas px-3 py-2">
-                        <span className="text-xs font-medium">Robots NoFollow</span>
+                    <div className="flex items-center justify-between rounded-lg border border-border bg-canvas px-4 py-3">
+                        <span className="text-sm font-medium">Robots NoFollow</span>
                         <Switch checked={form.data.no_follow} onCheckedChange={(val) => form.setData('no_follow', val)} />
                     </div>
 
                     <div className="flex justify-end sm:col-span-2">
-                        <Button type="submit" disabled={form.processing} size="sm" className="h-8 text-xs">
-                            <Save className="mr-1.5 h-3.5 w-3.5" />
+                        <Button type="submit" disabled={form.processing} className="h-10 px-5 text-sm">
+                            <Save className="mr-1.5 h-4 w-4" />
                             {form.processing ? 'Saving...' : 'Save SEO Settings'}
                         </Button>
                     </div>

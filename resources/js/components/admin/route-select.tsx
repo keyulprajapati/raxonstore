@@ -16,6 +16,7 @@ interface RouteSelectProps {
     allowCustom?: boolean;
     isCustomSelected?: boolean;
     onSelectCustom?: () => void;
+    className?: string;
 }
 
 export function RouteSelect({
@@ -28,6 +29,7 @@ export function RouteSelect({
     allowCustom = false,
     isCustomSelected = false,
     onSelectCustom,
+    className,
 }: RouteSelectProps) {
     const [open, setOpen] = useState(false);
 
@@ -41,7 +43,13 @@ export function RouteSelect({
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button type="button" variant="outline" role="combobox" aria-expanded={open} className="h-8 w-full justify-between px-2.5 text-xs font-normal">
+                <Button
+                    type="button"
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={open}
+                    className={cn('h-8 w-full justify-between px-2.5 text-xs font-normal', className)}
+                >
                     <span className="truncate text-left">
                         {isCustomSelected ? (
                             'Custom URL Path...'

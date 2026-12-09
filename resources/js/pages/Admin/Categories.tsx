@@ -18,7 +18,7 @@ export default function Categories({ categories }: { categories: CategoryRow[] }
 
     return (
         <AdminLayout title="Categories">
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div className="grid gap-6 lg:grid-cols-12">
                 <CategoryTableCard
                     categories={pagedCategories}
                     totalCount={categories.length}

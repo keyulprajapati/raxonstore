@@ -1,6 +1,7 @@
 import type { InertiaFormProps } from '@inertiajs/react';
+import { Globe } from 'lucide-react';
 import { MediaSelect } from '@/components/admin/media-select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,56 +17,112 @@ export function SettingsGlobalSeoSection({ form, mediaAssets }: SettingsGlobalSe
     const defaultSeoTitleLen = (form.data.default_seo_title || '').trim().length;
     const defaultSeoDescLen = (form.data.default_seo_description || '').trim().length;
     const brandNamePreview = form.data.brand_name?.trim() || 'Radiant';
-    const titleTemplatePreview = (form.data.title_template || `%s | ${brandNamePreview}`).replace('%s', 'Laptop Table');
+    const titleTemplatePreview = (form.data.title_template || `%s | ${brandNamePreview}`).replace('%s', 'Wall Hooks');
 
     return (
         <Card className="border-border shadow-none">
-            <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Global SEO &amp; OpenGraph Defaults</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 p-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+            <CardHeader className="border-b border-border px-6 py-5">
+                <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-accent text-primary">
+                        <Globe className="h-4 w-4" />
+                    </span>
                     <div className="space-y-1">
-                        <Label className="text-xs">Canonical Site Base URL *</Label>
-                        <Input className="h-8 font-mono text-xs" placeholder="https://radiant.in" value={form.data.site_url} onChange={(e) => form.setData('site_url', e.target.value)} />
+                        <CardTitle className="font-heading text-base font-semibold">Global SEO &amp; Social Defaults</CardTitle>
+                        <CardDescription className="text-xs leading-relaxed">
+                            Configure your canonical domain, fallback search metadata, and default OpenGraph sharing image.
+                        </CardDescription>
                     </div>
-                    <div className="space-y-1">
+                </div>
+            </CardHeader>
+
+            <CardContent className="space-y-5 p-6">
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="site_url" className="text-sm font-medium">
+                            Canonical Site Base URL *
+                        </Label>
+                        <Input
+                            id="site_url"
+                            className="h-10 font-mono text-sm"
+                            placeholder="https://radiant.in"
+                            value={form.data.site_url}
+                            onChange={(e) => form.setData('site_url', e.target.value)}
+                        />
+                    </div>
+                    <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                            <Label className="text-xs">Title Template *</Label>
-                            <span className="truncate text-[10px] text-muted-foreground">Ex: {titleTemplatePreview}</span>
+                            <Label htmlFor="title_template" className="text-sm font-medium">
+                                Title Template *
+                            </Label>
+                            <span className="truncate text-xs text-muted-foreground">Ex: {titleTemplatePreview}</span>
                         </div>
-                        <Input className="h-8 text-xs" placeholder="%s | Radiant" value={form.data.title_template} onChange={(e) => form.setData('title_template', e.target.value)} />
+                        <Input
+                            id="title_template"
+                            className="h-10 text-sm"
+                            placeholder="%s | Radiant"
+                            value={form.data.title_template}
+                            onChange={(e) => form.setData('title_template', e.target.value)}
+                        />
                     </div>
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                        <Label className="text-xs">Default SEO Title *</Label>
-                        <span className={`text-[10px] font-medium tabular-nums ${defaultSeoTitleLen > 65 ? 'text-[#8A5A00]' : 'text-[#157A4A]'}`}>
+                        <Label htmlFor="default_seo_title" className="text-sm font-medium">
+                            Default SEO Title *
+                        </Label>
+                        <span className={`text-xs font-medium tabular-nums ${defaultSeoTitleLen > 65 ? 'text-[#8A5A00]' : 'text-[#157A4A]'}`}>
                             {defaultSeoTitleLen} / 60 chars
                         </span>
                     </div>
-                    <Input className="h-8 text-xs" value={form.data.default_seo_title} onChange={(e) => form.setData('default_seo_title', e.target.value)} />
+                    <Input
+                        id="default_seo_title"
+                        className="h-10 text-sm"
+                        value={form.data.default_seo_title}
+                        onChange={(e) => form.setData('default_seo_title', e.target.value)}
+                    />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                        <Label className="text-xs">Default Meta Description *</Label>
-                        <span className={`text-[10px] font-medium tabular-nums ${defaultSeoDescLen > 160 ? 'text-[#8A5A00]' : 'text-[#157A4A]'}`}>
+                        <Label htmlFor="default_seo_description" className="text-sm font-medium">
+                            Default Meta Description *
+                        </Label>
+                        <span className={`text-xs font-medium tabular-nums ${defaultSeoDescLen > 160 ? 'text-[#8A5A00]' : 'text-[#157A4A]'}`}>
                             {defaultSeoDescLen} / 160 chars
                         </span>
                     </div>
-                    <Textarea rows={3} className="text-xs" value={form.data.default_seo_description} onChange={(e) => form.setData('default_seo_description', e.target.value)} />
+                    <Textarea
+                        id="default_seo_description"
+                        rows={3}
+                        className="text-sm leading-relaxed"
+                        value={form.data.default_seo_description}
+                        onChange={(e) => form.setData('default_seo_description', e.target.value)}
+                    />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1">
-                        <Label className="text-xs">Default OG Image (Local Media)</Label>
-                        <MediaSelect value={form.data.default_og_image || ''} onChange={(url) => form.setData('default_og_image', url)} options={mediaAssets} placeholder="Select default OG image" />
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label className="text-sm font-medium">Default OG Image (Local Media)</Label>
+                        <MediaSelect
+                            value={form.data.default_og_image || ''}
+                            onChange={(url) => form.setData('default_og_image', url)}
+                            options={mediaAssets}
+                            placeholder="Select default OG image"
+                            className="h-10 px-3 text-sm"
+                        />
                     </div>
-                    <div className="space-y-1">
-                        <Label className="text-xs">Twitter / X Handle</Label>
-                        <Input className="h-8 text-xs" placeholder="@radiantliving" value={form.data.twitter_handle} onChange={(e) => form.setData('twitter_handle', e.target.value)} />
+                    <div className="space-y-2">
+                        <Label htmlFor="twitter_handle" className="text-sm font-medium">
+                            Twitter / X Handle
+                        </Label>
+                        <Input
+                            id="twitter_handle"
+                            className="h-10 text-sm"
+                            placeholder="@radiantliving"
+                            value={form.data.twitter_handle}
+                            onChange={(e) => form.setData('twitter_handle', e.target.value)}
+                        />
                     </div>
                 </div>
             </CardContent>
