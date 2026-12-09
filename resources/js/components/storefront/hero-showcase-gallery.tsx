@@ -13,8 +13,7 @@ interface DeckSlideItem {
     count: number;
 }
 
-const MAX_SLIDES = 12;
-const PILL_COUNT = 6;
+const MAX_SLIDES = 6;
 
 const FALLBACK_SLIDES: readonly DeckSlideItem[] = [
     {
@@ -221,7 +220,7 @@ export function HeroShowcaseGallery({
 
             {slides.length > 1 ? (
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                    {slides.slice(0, PILL_COUNT).map((slide, idx) => {
+                    {slides.map((slide, idx) => {
                         const active = idx === safeIdx;
                         return (
                             <button
