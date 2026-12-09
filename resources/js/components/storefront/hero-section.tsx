@@ -1,4 +1,5 @@
 import { CheckCircle2, Layers, ShieldCheck, Star, Truck, Wrench } from 'lucide-react';
+import type { HomeCategoryTile } from '@/components/storefront/category-tiles';
 import { HeroShowcaseGallery } from '@/components/storefront/hero-showcase-gallery';
 import { PillButton, SmartLink } from '@/components/storefront/sections-shared';
 
@@ -13,6 +14,7 @@ interface HeroSectionProps {
     secondaryCtaLabel?: string;
     secondaryCtaHref?: string;
     productCount: number;
+    categories?: HomeCategoryTile[];
 }
 
 function splitHeroLines(title: string): string[] {
@@ -54,6 +56,7 @@ export function HeroSection({
     secondaryCtaLabel,
     secondaryCtaHref,
     productCount,
+    categories = [],
 }: HeroSectionProps) {
     const headingLines = splitHeroLines(title);
 
@@ -142,7 +145,7 @@ export function HeroSection({
                     </div>
 
                     <div className="lg:col-span-7">
-                        <HeroShowcaseGallery productCount={productCount} />
+                        <HeroShowcaseGallery productCount={productCount} categories={categories} />
                     </div>
                 </div>
             </div>

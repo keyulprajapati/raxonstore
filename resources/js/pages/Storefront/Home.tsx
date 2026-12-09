@@ -64,6 +64,7 @@ export default function Home({ seo, settings, categories, products, initialFilte
                 secondaryCtaLabel={settings.heroSecondaryCtaLabel}
                 secondaryCtaHref={settings.heroSecondaryCtaHref}
                 productCount={products.length}
+                categories={categories}
             />
 
             <CategoryTilesSection categories={categories} />
