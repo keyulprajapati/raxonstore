@@ -105,6 +105,12 @@ final class AdminGuideTest extends TestCase
         $this->assertSame('application/pdf', $masterPdf->headers->get('Content-Type'));
         $this->assertStringContainsString('Radiant-Admin-User-Manual.pdf', (string) $masterPdf->headers->get('Content-Disposition'));
 
+        $this->actingAs($staff)->get(route('admin.guides.product-sync-logic'))->assertOk();
+        $logicPdf = $this->actingAs($staff)->get(route('admin.guides.product-sync-logic.pdf'));
+        $logicPdf->assertOk();
+        $this->assertSame('application/pdf', $logicPdf->headers->get('Content-Type'));
+        $this->assertStringContainsString('Product-Sync-Logic-Guide.pdf', (string) $logicPdf->headers->get('Content-Disposition'));
+
         foreach (['dashboard', 'products', 'categories', 'seo-manager', 'sitemaps', 'analytics', 'marketplace-sync', 'media-storage', 'settings'] as $module) {
             $this->actingAs($staff)->get(route('admin.guides.module', $module))->assertOk();
             $modPdf = $this->actingAs($staff)->get(route('admin.guides.module.pdf', $module));

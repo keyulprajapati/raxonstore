@@ -46,6 +46,16 @@ class GuideController extends Controller
         return $this->pdf('Radiant-Admin-User-Manual');
     }
 
+    public function productSyncLogic(): BinaryFileResponse
+    {
+        return $this->html('Product-Sync-Logic-Guide');
+    }
+
+    public function productSyncLogicPdf(): BinaryFileResponse
+    {
+        return $this->pdf('Product-Sync-Logic-Guide');
+    }
+
     public function moduleGuide(string $module): BinaryFileResponse
     {
         $filename = $this->resolveModuleFilename($module);

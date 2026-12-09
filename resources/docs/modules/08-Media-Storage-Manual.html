@@ -48,24 +48,9 @@ body {
   padding: 5px 0 0 8px;
   margin-bottom: 14px;
 }
-.cover h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 700;
-}
-.cover p {
-  margin: 0;
-  color: #dbe6dd;
-  font-size: 14.5px;
-  max-width: 72ch;
-}
-.meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
+.cover h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.15; font-weight: 700; }
+.cover p { margin: 0; color: #dbe6dd; font-size: 14.5px; max-width: 72ch; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .meta-pill {
   background: rgba(255,255,255,.12);
   border: 1px solid rgba(255,255,255,.22);
@@ -82,16 +67,8 @@ body {
   padding: 18px 20px;
   margin-bottom: 22px;
 }
-.toc-box h2 {
-  margin: 0 0 10px;
-  font-size: 16px;
-  color: var(--forest);
-}
-.toc-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
+.toc-box h2 { margin: 0 0 10px; font-size: 16px; color: var(--forest); }
+.toc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .toc-item {
   background: #ffffff;
   border: 1px solid var(--line);
@@ -133,11 +110,7 @@ body {
   border-radius: 999px;
   margin-bottom: 6px;
 }
-.mod-head h2 {
-  margin: 0;
-  font-size: 22px;
-  color: var(--forest);
-}
+.mod-head h2 { margin: 0; font-size: 22px; color: var(--forest); }
 .mod-menu {
   font-size: 12px;
   color: var(--soft);
@@ -166,24 +139,14 @@ body {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-.shot-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  border: 1px solid #d1d7d0;
-}
-.shot-cap {
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: var(--soft);
-}
+.shot-card img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid #d1d7d0; }
+.shot-cap { margin-top: 6px; font-size: 11.5px; color: var(--soft); }
 
 .tasks-title {
   font-size: 14px;
   font-weight: 700;
   color: var(--forest);
-  margin: 0 0 10px;
+  margin: 16px 0 10px;
   text-transform: uppercase;
   letter-spacing: .04em;
   break-after: avoid;
@@ -219,12 +182,42 @@ body {
   place-items: center;
   flex: none;
 }
-.task-card ol {
-  margin: 0;
-  padding-left: 20px;
-}
+.task-card ol { margin: 0; padding-left: 20px; }
 .task-card li { margin-bottom: 4px; color: #262e29; }
 .task-card li:last-child { margin-bottom: 0; }
+
+.logic-stage {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.logic-head {
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px;
+}
+.logic-head h4 { margin: 0; font-size: 14.5px; color: var(--forest); }
+.logic-head small { display: block; margin-top: 2px; font-size: 11px; color: var(--soft); font-family: Consolas, monospace; }
+.logic-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.logic-tbl th {
+  text-align: left;
+  padding: 8px 12px;
+  background: #fafbf9;
+  color: var(--soft);
+  font-size: 11.5px;
+  border-bottom: 1px solid var(--line);
+}
+.logic-tbl td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #ecefe9;
+  vertical-align: top;
+}
+.logic-tbl tr:last-child td { border-bottom: 0; }
+.cond-col { width: 36%; font-weight: 600; color: var(--forest); }
 
 .tip-box {
   margin-top: 12px;
@@ -306,6 +299,8 @@ code {
           <ol><li>Click the delete (trash) icon on any image card you no longer need to keep storage tidy.</li></ol>
         </div>
         </div>
+
+      
 
       <div class="tip-box"><strong>Good to know:</strong> Note: Amazon-synced products load high-speed product photos directly from Amazon CDN, so you only need Media Storage for custom uploads or banners.</div>
     </section>

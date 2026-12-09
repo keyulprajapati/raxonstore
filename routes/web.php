@@ -77,6 +77,8 @@ Route::prefix('admin')
         Route::get('/manuals', [GuideController::class, 'manuals'])->name('manuals.index');
         Route::get('/guides/user-manual.pdf', [GuideController::class, 'userManualPdf'])->name('guides.user-manual.pdf');
         Route::get('/guides/user-manual', [GuideController::class, 'userManual'])->name('guides.user-manual');
+        Route::get('/guides/product-sync-logic.pdf', [GuideController::class, 'productSyncLogicPdf'])->name('guides.product-sync-logic.pdf');
+        Route::get('/guides/product-sync-logic', [GuideController::class, 'productSyncLogic'])->name('guides.product-sync-logic');
         Route::get('/guides/modules/{module}.pdf', [GuideController::class, 'moduleGuidePdf'])->name('guides.module.pdf');
         Route::get('/guides/modules/{module}', [GuideController::class, 'moduleGuide'])->name('guides.module');
 

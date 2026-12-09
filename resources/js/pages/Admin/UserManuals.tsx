@@ -197,6 +197,33 @@ export default function UserManuals() {
                     })}
                 </div>
 
+                <Card className="border-border shadow-none">
+                    <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="font-heading text-sm font-semibold text-foreground">
+                                Product Sync Decision Logic (IF / ELSE Reference)
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Complete breakdown of every schedule, stock/availability, duplicate-matching, category sync, and auto-draft condition.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2 sm:shrink-0">
+                            <Button asChild variant="outline" size="sm" className="h-9 text-xs">
+                                <a href={adminRoutes.productSyncLogicGuide()} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                                    Open Logic Guide
+                                </a>
+                            </Button>
+                            <Button asChild size="sm" className="h-9 text-xs">
+                                <a href={adminRoutes.productSyncLogicGuidePdf()}>
+                                    <Download className="mr-1.5 h-3.5 w-3.5" />
+                                    Download Logic PDF
+                                </a>
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+
                 {canManage ? (
                     <Card className="border-border shadow-none">
                         <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
