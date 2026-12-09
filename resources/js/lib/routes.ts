@@ -26,6 +26,11 @@ export const adminRoutes = {
     amazonSyncGuidePdf: () => '/admin/guides/amazon-sync.pdf',
     amazonKeysGuide: () => '/admin/guides/amazon-keys',
     amazonKeysGuidePdf: () => '/admin/guides/amazon-keys.pdf',
+    manuals: () => '/admin/manuals',
+    userManualGuide: () => '/admin/guides/user-manual',
+    userManualGuidePdf: () => '/admin/guides/user-manual.pdf',
+    moduleManualGuide: (module: string) => `/admin/guides/modules/${module}`,
+    moduleManualGuidePdf: (module: string) => `/admin/guides/modules/${module}.pdf`,
     settings: () => '/admin/settings',
 } as const;
 
@@ -49,6 +54,7 @@ export function getAdminPageTitle(pathname: string): string {
     if (pathname.startsWith('/admin/analytics')) return 'Redirect Analytics';
     if (pathname.startsWith('/admin/media')) return 'Local Media Storage';
     if (pathname.startsWith('/admin/marketplace-sync')) return 'Marketplace Sync';
+    if (pathname.startsWith('/admin/manuals')) return 'User Manuals';
     if (pathname.startsWith('/admin/settings')) return 'Site & Robots Settings';
     return 'Dashboard';
 }

@@ -74,6 +74,11 @@ Route::prefix('admin')
         Route::get('/media', [MediaController::class, 'index'])->name('media.index');
         Route::get('/marketplace-sync', [MarketplaceSyncController::class, 'index'])->name('marketplace-sync.index');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::get('/manuals', [GuideController::class, 'manuals'])->name('manuals.index');
+        Route::get('/guides/user-manual.pdf', [GuideController::class, 'userManualPdf'])->name('guides.user-manual.pdf');
+        Route::get('/guides/user-manual', [GuideController::class, 'userManual'])->name('guides.user-manual');
+        Route::get('/guides/modules/{module}.pdf', [GuideController::class, 'moduleGuidePdf'])->name('guides.module.pdf');
+        Route::get('/guides/modules/{module}', [GuideController::class, 'moduleGuide'])->name('guides.module');
 
         // Mutations restricted to OWNER and ADMIN (matching requireRole(["OWNER", "ADMIN"]))
         Route::middleware('admin.role:OWNER,ADMIN')->group(function (): void {

@@ -1,5 +1,6 @@
 import {
     BarChart3,
+    BookOpen,
     FolderTree,
     Globe,
     HardDrive,
@@ -46,6 +47,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
             { title: 'Marketplace Sync', href: '/admin/marketplace-sync', icon: RefreshCw },
             { title: 'Media Storage', href: '/admin/media', icon: HardDrive },
             { title: 'Settings', href: '/admin/settings', icon: Settings },
+            { title: 'User Manuals', href: '/admin/manuals', icon: BookOpen },
         ],
     },
 ];

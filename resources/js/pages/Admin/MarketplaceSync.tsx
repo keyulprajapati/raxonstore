@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { BookOpen, CheckCircle2, Download, ExternalLink, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, Download, ExternalLink, Eye, EyeOff, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,16 +39,78 @@ interface SyncLogItem {
     finished_at: string | null;
 }
 
-function ConnectionCard({ connection }: { connection: ConnectionItem }) {
+interface SecretInputProps {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    visible: boolean;
+    onToggleVisible: () => void;
+    canViewSecrets: boolean;
+    hasStoredValue: boolean;
+    emptyPlaceholder: string;
+    className?: string;
+}
+
+function SecretCredentialField({
+    label,
+    value,
+    onChange,
+    visible,
+    onToggleVisible,
+    canViewSecrets,
+    hasStoredValue,
+    emptyPlaceholder,
+    className = '',
+}: SecretInputProps) {
+    const placeholder = !canViewSecrets
+        ? hasStoredValue
+            ? 'Hidden (Admin only)'
+            : emptyPlaceholder
+        : hasStoredValue
+          ? 'Saved (leave blank to keep)'
+          : emptyPlaceholder;
+
+    return (
+        <div className={`space-y-1.5 ${className}`}>
+            <Label className="text-xs font-medium">{label}</Label>
+            <div className="relative">
+                <Input
+                    type={canViewSecrets && visible ? 'text' : 'password'}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    disabled={!canViewSecrets}
+                    autoComplete="off"
+                    placeholder={placeholder}
+                    className={`h-9 text-sm ${canViewSecrets ? 'pr-10' : ''}`}
+                />
+                {canViewSecrets ? (
+                    <button
+                        type="button"
+                        onClick={onToggleVisible}
+                        aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+                        title={visible ? 'Hide stored value' : 'Show stored value'}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                ) : null}
+            </div>
+        </div>
+    );
+}
+
+function ConnectionCard({ connection, canManage }: { connection: ConnectionItem; canManage: boolean }) {
     const [busyAction, setBusyAction] = useState<'test' | 'sync' | null>(null);
+    const [showClientSecret, setShowClientSecret] = useState(false);
+    const [showRefreshToken, setShowRefreshToken] = useState(false);
 
     const form = useForm({
         enabled: connection.enabled,
         auto_sync_frequency: connection.auto_sync_frequency,
         default_import_status: connection.default_import_status,
         client_id: String(connection.fields.client_id ?? ''),
-        client_secret: '',
-        refresh_token: '',
+        client_secret: canManage ? String(connection.fields.client_secret ?? '') : '',
+        refresh_token: canManage ? String(connection.fields.refresh_token ?? '') : '',
         seller_id: String(connection.fields.seller_id ?? ''),
         marketplace_id: String(connection.fields.marketplace_id ?? 'A21TJRUUN4KGV'),
         endpoint: String(connection.fields.endpoint ?? 'https://sellingpartnerapi-eu.amazon.com'),
@@ -56,14 +118,12 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!canManage) return;
         form.put(adminRoutes.marketplaceSyncUpdate(connection.platform), {
             preserveScroll: true,
             onSuccess: () => {
-                form.setData((prev) => ({
-                    ...prev,
-                    client_secret: '',
-                    refresh_token: '',
-                }));
+                setShowClientSecret(false);
+                setShowRefreshToken(false);
             },
         });
     };
@@ -170,18 +230,16 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                                 className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-medium">LWA Client Secret</Label>
-                            <Input
-                                type="password"
-                                value={form.data.client_secret}
-                                onChange={(e) => form.setData('client_secret', e.target.value)}
-                                placeholder={
-                                    connection.fields.has_client_secret ? 'Saved (leave blank to keep)' : 'Enter Client Secret'
-                                }
-                                className="h-9 text-sm"
-                            />
-                        </div>
+                        <SecretCredentialField
+                            label="LWA Client Secret"
+                            value={form.data.client_secret}
+                            onChange={(val) => form.setData('client_secret', val)}
+                            visible={showClientSecret}
+                            onToggleVisible={() => setShowClientSecret((prev) => !prev)}
+                            canViewSecrets={canManage}
+                            hasStoredValue={Boolean(connection.fields.has_client_secret)}
+                            emptyPlaceholder="Enter Client Secret"
+                        />
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Seller / Merchant ID</Label>
                             <Input
@@ -191,18 +249,17 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                                 className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1.5 sm:col-span-2">
-                            <Label className="text-xs font-medium">LWA Refresh Token</Label>
-                            <Input
-                                type="password"
-                                value={form.data.refresh_token}
-                                onChange={(e) => form.setData('refresh_token', e.target.value)}
-                                placeholder={
-                                    connection.fields.has_refresh_token ? 'Saved (leave blank to keep)' : 'Atzr|IwEBIA...'
-                                }
-                                className="h-9 text-sm"
-                            />
-                        </div>
+                        <SecretCredentialField
+                            label="LWA Refresh Token"
+                            value={form.data.refresh_token}
+                            onChange={(val) => form.setData('refresh_token', val)}
+                            visible={showRefreshToken}
+                            onToggleVisible={() => setShowRefreshToken((prev) => !prev)}
+                            canViewSecrets={canManage}
+                            hasStoredValue={Boolean(connection.fields.has_refresh_token)}
+                            emptyPlaceholder="Atzr|IwEBIA..."
+                            className="sm:col-span-2"
+                        />
                         <div className="space-y-1.5">
                             <Label className="text-xs font-medium">Marketplace ID</Label>
                             <Input
@@ -262,7 +319,7 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button type="submit" size="sm" disabled={form.processing} className="h-9 text-sm">
+                            <Button type="submit" size="sm" disabled={!canManage || form.processing} className="h-9 text-sm">
                                 <Save className="mr-1.5 h-4 w-4" />
                                 {form.processing ? 'Saving...' : 'Save'}
                             </Button>
@@ -270,7 +327,7 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={!connection.has_required_credentials || busyAction !== null}
+                                disabled={!canManage || !connection.has_required_credentials || busyAction !== null}
                                 onClick={() => runAction('test')}
                                 className="h-9 text-sm"
                             >
@@ -281,7 +338,7 @@ function ConnectionCard({ connection }: { connection: ConnectionItem }) {
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                disabled={!connection.has_required_credentials || busyAction !== null}
+                                disabled={!canManage || !connection.has_required_credentials || busyAction !== null}
                                 onClick={() => runAction('sync')}
                                 className="h-9 text-sm"
                             >
@@ -358,7 +415,7 @@ export default function MarketplaceSync({
 
                 <div className="grid grid-cols-1 gap-5">
                     {connections.map((conn) => (
-                        <ConnectionCard key={conn.platform} connection={conn} />
+                        <ConnectionCard key={conn.platform} connection={conn} canManage={canManage} />
                     ))}
                 </div>
 

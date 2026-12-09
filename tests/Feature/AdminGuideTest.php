@@ -81,7 +81,37 @@ final class AdminGuideTest extends TestCase
     {
         $this->assertFileDoesNotExist(public_path('Amazon-Sync-Setup-Guide.html'));
         $this->assertFileDoesNotExist(public_path('docs/Amazon-Sync-Setup-Guide.pdf'));
+        $this->assertFileDoesNotExist(public_path('Radiant-Admin-User-Manual.pdf'));
         $this->assertFileExists(resource_path('docs/Amazon-Sync-Setup-Guide.html'));
         $this->assertFileExists(resource_path('docs/Amazon-Sync-Setup-Guide.pdf'));
+        $this->assertFileExists(resource_path('docs/Radiant-Admin-User-Manual.html'));
+        $this->assertFileExists(resource_path('docs/Radiant-Admin-User-Manual.pdf'));
+    }
+
+    public function test_authenticated_admin_users_can_view_and_download_user_manuals(): void
+    {
+        $this->get(route('admin.manuals.index'))->assertRedirectContains('/admin/login');
+        $this->get(route('admin.guides.user-manual.pdf'))->assertRedirectContains('/admin/login');
+
+        $staff = User::factory()->create(['role' => UserRole::STAFF]);
+
+        $this->actingAs($staff)->get(route('admin.manuals.index'))->assertOk();
+        $this->actingAs($staff)
+            ->get(route('admin.guides.user-manual'))
+            ->assertOk();
+
+        $masterPdf = $this->actingAs($staff)->get(route('admin.guides.user-manual.pdf'));
+        $masterPdf->assertOk();
+        $this->assertSame('application/pdf', $masterPdf->headers->get('Content-Type'));
+        $this->assertStringContainsString('Radiant-Admin-User-Manual.pdf', (string) $masterPdf->headers->get('Content-Disposition'));
+
+        foreach (['dashboard', 'products', 'categories', 'seo-manager', 'sitemaps', 'analytics', 'marketplace-sync', 'media-storage', 'settings'] as $module) {
+            $this->actingAs($staff)->get(route('admin.guides.module', $module))->assertOk();
+            $modPdf = $this->actingAs($staff)->get(route('admin.guides.module.pdf', $module));
+            $modPdf->assertOk();
+            $this->assertSame('application/pdf', $modPdf->headers->get('Content-Type'));
+        }
+
+        $this->actingAs($staff)->get(route('admin.guides.module.pdf', 'unknown-module'))->assertNotFound();
     }
 }

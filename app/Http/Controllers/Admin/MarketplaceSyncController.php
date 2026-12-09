@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Jobs\SyncMarketplaceProductsJob;
 use App\Models\MarketplaceConnection;
@@ -21,15 +22,16 @@ class MarketplaceSyncController extends Controller
         private readonly MarketplaceProductSyncService $syncService,
     ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $this->syncService->ensureConnectionsExist();
+        $canViewSecrets = $request->user()?->hasAnyRole([UserRole::OWNER, UserRole::ADMIN]) ?? false;
 
         $connections = MarketplaceConnection::query()
             ->where('platform', 'AMAZON')
             ->orderBy('platform')
             ->get()
-            ->map(function (MarketplaceConnection $conn): array {
+            ->map(function (MarketplaceConnection $conn) use ($canViewSecrets): array {
                 $creds = $conn->resolvedCredentials();
 
                 return [
@@ -46,6 +48,8 @@ class MarketplaceSyncController extends Controller
                         'seller_id' => $creds['seller_id'] ?? '',
                         'marketplace_id' => $creds['marketplace_id'] ?? 'A21TJRUUN4KGV',
                         'endpoint' => $creds['endpoint'] ?? 'https://sellingpartnerapi-eu.amazon.com',
+                        'client_secret' => $canViewSecrets ? ($creds['client_secret'] ?? '') : '',
+                        'refresh_token' => $canViewSecrets ? ($creds['refresh_token'] ?? '') : '',
                         'has_client_secret' => ($creds['client_secret'] ?? '') !== '',
                         'has_refresh_token' => ($creds['refresh_token'] ?? '') !== '',
                     ],

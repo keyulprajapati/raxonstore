@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 final class MarketplaceSyncTest extends TestCase
@@ -151,5 +152,51 @@ final class MarketplaceSyncTest extends TestCase
 
         $removedProduct->refresh();
         $this->assertSame(\App\Enums\ProductStatus::DRAFT, $removedProduct->status);
+    }
+
+    public function test_stored_secrets_are_exposed_to_owner_and_admin_only(): void
+    {
+        MarketplaceConnection::query()->create([
+            'platform' => 'AMAZON',
+            'enabled' => true,
+            'auto_sync_frequency' => 'daily',
+            'default_import_status' => 'ACTIVE',
+            'credentials' => [
+                'client_id' => 'amzn-id',
+                'client_secret' => 'top-secret-key',
+                'refresh_token' => 'Atzr|secret-refresh-token',
+                'seller_id' => 'SELLER1',
+                'marketplace_id' => 'A21TJRUUN4KGV',
+                'endpoint' => 'https://sellingpartnerapi-eu.amazon.com',
+            ],
+        ]);
+
+        foreach ([UserRole::OWNER, UserRole::ADMIN] as $role) {
+            $adminUser = User::factory()->create(['role' => $role]);
+
+            $this->actingAs($adminUser)
+                ->get(route('admin.marketplace-sync.index'))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Admin/MarketplaceSync')
+                    ->where('connections.0.fields.client_secret', 'top-secret-key')
+                    ->where('connections.0.fields.refresh_token', 'Atzr|secret-refresh-token')
+                    ->where('connections.0.fields.has_client_secret', true)
+                    ->where('connections.0.fields.has_refresh_token', true)
+                );
+        }
+
+        $staffUser = User::factory()->create(['role' => UserRole::STAFF]);
+
+        $this->actingAs($staffUser)
+            ->get(route('admin.marketplace-sync.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/MarketplaceSync')
+                ->where('connections.0.fields.client_secret', '')
+                ->where('connections.0.fields.refresh_token', '')
+                ->where('connections.0.fields.has_client_secret', true)
+                ->where('connections.0.fields.has_refresh_token', true)
+            );
     }
 }
