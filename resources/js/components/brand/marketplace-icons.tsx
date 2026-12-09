@@ -14,18 +14,7 @@ export function AmazonBrandIcon({ className }: IconProps) {
     );
 }
 
-/** Flipkart mark (ported from la-foresta-next). */
-export function FlipkartBrandIcon({ className }: IconProps) {
-    return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={cn('size-5 shrink-0', className)}>
-            <path d="M10.2 20.5l2.3-11.6c.4-2 1.8-3.4 4.4-3.4" fill="none" stroke="#FFE500" strokeWidth="3.4" />
-            <path d="M8.6 11.8h8.2" fill="none" stroke="#FFE500" strokeWidth="3.2" />
-        </svg>
-    );
-}
-
 export const AmazonIcon = AmazonBrandIcon;
-export const FlipkartIcon = FlipkartBrandIcon;
 
 const stroke = {
     fill: 'none',

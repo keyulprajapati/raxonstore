@@ -54,9 +54,7 @@ export function TopProductsTable({ products }: { products: TopProductStat[] }) {
                                         </Badge>
                                     </td>
                                     <td className="px-3 text-xs text-muted-foreground">
-                                        {[product.amazonUrl ? 'Amazon' : null, product.flipkartUrl ? 'Flipkart' : null]
-                                            .filter(Boolean)
-                                            .join(' • ') || 'None'}
+                                        {product.amazonUrl ? 'Amazon' : 'None'}
                                     </td>
                                     <td className="px-4 text-right font-medium tabular-nums">{product.clickCount}</td>
                                 </tr>

@@ -1,17 +1,16 @@
-import { AmazonBrandIcon, FlipkartBrandIcon } from '@/components/brand/marketplace-icons';
+import { AmazonBrandIcon } from '@/components/brand/marketplace-icons';
 
 interface ProductMarketplaceCtaProps {
-    marketplace: 'amazon' | 'flipkart';
+    marketplace?: 'amazon';
     href: string;
     itemName: string;
     size?: 'md' | 'lg';
 }
 
-export function ProductMarketplaceCta({ marketplace, href, itemName, size = 'lg' }: ProductMarketplaceCtaProps) {
+export function ProductMarketplaceCta({ href, itemName, size = 'lg' }: ProductMarketplaceCtaProps) {
     const sizing = size === 'lg' ? 'h-9 min-h-9 px-3.5 text-xs whitespace-nowrap' : 'h-8 min-h-8 w-full px-2.5 text-xs whitespace-nowrap';
-    const platformLabel = marketplace === 'amazon' ? 'Amazon' : 'Flipkart';
-    const label = `Shop on ${platformLabel}`;
-    const missingLabel = size === 'lg' ? `Not available on ${platformLabel}` : `Not on ${platformLabel}`;
+    const label = 'Shop on Amazon';
+    const missingLabel = size === 'lg' ? 'Not available on Amazon' : 'Not on Amazon';
 
     if (!href) {
         return (
@@ -20,7 +19,7 @@ export function ProductMarketplaceCta({ marketplace, href, itemName, size = 'lg'
                 aria-disabled="true"
                 className={`btn border-forest/30 border-dashed bg-cream text-[#55524e] ${sizing} pointer-events-none cursor-not-allowed`}
             >
-                {marketplace === 'amazon' ? <AmazonBrandIcon /> : <FlipkartBrandIcon />}
+                <AmazonBrandIcon />
                 <span>
                     {missingLabel}
                     <span className="sr-only"> for {itemName}</span>
@@ -34,9 +33,9 @@ export function ProductMarketplaceCta({ marketplace, href, itemName, size = 'lg'
             href={href}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            className={`btn ${marketplace === 'amazon' ? 'btn-amazon' : 'btn-flipkart'} ${sizing}`}
+            className={`btn btn-amazon ${sizing}`}
         >
-            {marketplace === 'amazon' ? <AmazonBrandIcon /> : <FlipkartBrandIcon />}
+            <AmazonBrandIcon />
             <span>
                 {label}
                 <span className="sr-only">: {itemName} (opens in a new tab)</span>

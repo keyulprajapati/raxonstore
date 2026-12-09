@@ -34,7 +34,7 @@ export const storefrontRoutes = {
     products: () => '/products',
     productShow: (slug: string) => `/products/${slug}`,
     about: () => '/about',
-    redirect: (slug: string, platform: 'amazon' | 'flipkart') => `/go/${slug}?platform=${platform}`,
+    redirect: (slug: string, platform: 'amazon' = 'amazon') => `/go/${slug}?platform=${platform}`,
     sitemapXml: () => '/sitemap.xml',
     robotsTxt: () => '/robots.txt',
 } as const;

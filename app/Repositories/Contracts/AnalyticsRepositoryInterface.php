@@ -25,7 +25,7 @@ interface AnalyticsRepositoryInterface
     ): RedirectClick;
 
     /**
-     * @return array{AMAZON: int, FLIPKART: int, TOTAL: int}
+     * @return array{AMAZON: int, TOTAL: int}
      */
     public function clickCountsByPlatform(): array;
 

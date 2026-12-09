@@ -14,7 +14,6 @@ interface StorefrontFooterProps {
     catalogLinks?: NavLinkItem[];
     quickLinks?: NavLinkItem[];
     amazonStoreUrl?: string;
-    flipkartStoreUrl?: string;
 }
 
 function isExternal(href: string): boolean {
@@ -61,7 +60,7 @@ export function StorefrontFooter({
     brandName,
     footerText,
     contactEmail,
-    footerNotice = 'Direct marketplace redirect storefront — purchases complete on Amazon & Flipkart.',
+    footerNotice = 'Direct marketplace redirect storefront — purchases complete on Amazon.',
     catalogLinks = DEFAULT_FOOTER_CATALOG_LINKS,
     quickLinks = DEFAULT_FOOTER_QUICK_LINKS,
 }: StorefrontFooterProps) {

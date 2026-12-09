@@ -8,7 +8,7 @@ export function ProductMarketplaceLinksCard({ form }: { form: InertiaFormProps<P
     return (
         <Card className="border-border shadow-none">
             <CardHeader className="border-b border-border px-4 py-3">
-                <CardTitle className="font-heading text-[15px] font-semibold">Marketplace Redirect Links (Amazon &amp; Flipkart)</CardTitle>
+                <CardTitle className="font-heading text-[15px] font-semibold">Amazon Redirect Link</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 p-4">
                 <div className="space-y-1.5">
@@ -23,27 +23,10 @@ export function ProductMarketplaceLinksCard({ form }: { form: InertiaFormProps<P
                         onChange={(e) => form.setData('amazon_url', e.target.value)}
                     />
                     <p className="text-[11px] text-muted-foreground">
-                        When filled, the green &ldquo;Buy on Amazon&rdquo; button dynamically renders and tracks clicks via /go/
+                        When filled, the &ldquo;Shop on Amazon&rdquo; button dynamically renders and tracks clicks via /go/
                         {form.data.slug || 'slug'}?platform=amazon.
                     </p>
                     {form.errors.amazon_url ? <p className="text-[11px] text-destructive">{form.errors.amazon_url}</p> : null}
-                </div>
-
-                <div className="space-y-1.5">
-                    <Label htmlFor="flipkart_url" className="text-xs">
-                        Flipkart Product URL
-                    </Label>
-                    <Input
-                        id="flipkart_url"
-                        className="h-8 text-xs"
-                        placeholder="https://www.flipkart.com/..."
-                        value={form.data.flipkart_url}
-                        onChange={(e) => form.setData('flipkart_url', e.target.value)}
-                    />
-                    <p className="text-[11px] text-muted-foreground">
-                        When filled, the &ldquo;Buy on Flipkart&rdquo; button dynamically appears on the card and product page.
-                    </p>
-                    {form.errors.flipkart_url ? <p className="text-[11px] text-destructive">{form.errors.flipkart_url}</p> : null}
                 </div>
             </CardContent>
         </Card>

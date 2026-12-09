@@ -1,7 +1,7 @@
 import type { ProductCardData } from '@/components/storefront/product-card';
 
 export type CatalogSortOption = 'default' | 'newest' | 'popular' | 'name_asc' | 'name_desc';
-export type CatalogMarketplaceFilter = 'ALL' | 'AMAZON' | 'FLIPKART';
+export type CatalogMarketplaceFilter = 'ALL' | 'AMAZON';
 export type CatalogSitemapFilter = 'ALL' | 'INDEXED' | 'EXCLUDED';
 
 export interface ExplorerProduct extends ProductCardData {
@@ -38,7 +38,6 @@ export interface ProductDetailItem {
     highlights: string[];
     specifications: Array<{ label: string; value: string }>;
     amazonUrl: string | null;
-    flipkartUrl: string | null;
     thumbnailUrl: string;
     seoDescription: string;
     category: { name: string; slug: string } | null;
@@ -54,7 +53,6 @@ export interface AdminProductRow {
     status: string;
     isFeatured: boolean;
     amazonUrl: string | null;
-    flipkartUrl: string | null;
     includeInSitemap: boolean;
     clickCount: number;
     updatedAt: string;
@@ -92,7 +90,6 @@ export type ProductEditorValues = {
     highlights: string[];
     specifications: Array<{ label: string; value: string }>;
     amazon_url: string;
-    flipkart_url: string;
     thumbnail_url: string;
     images: Array<{ url: string; alt: string }>;
     status: string;

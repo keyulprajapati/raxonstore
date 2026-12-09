@@ -18,10 +18,7 @@ final readonly class RedirectRequestData
 
     public static function fromRequest(Request $request, string $slug): self
     {
-        $platformParam = strtolower((string) $request->query('platform', 'amazon'));
-        $platform = $platformParam === 'flipkart'
-            ? MarketplacePlatform::FLIPKART
-            : MarketplacePlatform::AMAZON;
+        $platform = MarketplacePlatform::AMAZON;
 
         return new self(
             slug: $slug,

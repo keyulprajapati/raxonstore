@@ -60,7 +60,6 @@ final class SiteSettingsRequest extends FormRequest
             'footer_quick_links.*.href' => $this->navLinkHrefRules(),
             'contact_email' => ['required', 'string', 'email'],
             'amazon_store_url' => $this->optionalHttpUrlRules(),
-            'flipkart_store_url' => $this->optionalHttpUrlRules(),
         ];
     }
 
@@ -105,7 +104,6 @@ final class SiteSettingsRequest extends FormRequest
             footerQuickLinks: $mapLinks($validated['footer_quick_links'] ?? []),
             contactEmail: (string) $validated['contact_email'],
             amazonStoreUrl: (string) ($validated['amazon_store_url'] ?? ''),
-            flipkartStoreUrl: (string) ($validated['flipkart_store_url'] ?? ''),
         );
     }
 }

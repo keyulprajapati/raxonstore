@@ -24,9 +24,7 @@ final readonly class RecordRedirectClickAction
             return new RedirectResolutionData(url: '/products', external: false);
         }
 
-        $targetUrl = $data->platform === MarketplacePlatform::FLIPKART
-            ? $product->flipkart_url
-            : $product->amazon_url;
+        $targetUrl = $product->amazon_url;
 
         if ($targetUrl === null || preg_match('/^https?:\/\//i', $targetUrl) !== 1) {
             return new RedirectResolutionData(url: "/products/{$product->slug}", external: false);

@@ -110,7 +110,6 @@ export function useCatalogExplorer({
             if (categorySlug && item.category?.slug !== categorySlug) return false;
             if (featuredOnly && !item.isFeatured) return false;
             if (marketplace === 'AMAZON' && !item.amazonUrl?.trim()) return false;
-            if (marketplace === 'FLIPKART' && !item.flipkartUrl?.trim()) return false;
             if (qLower) {
                 const haystack = [
                     item.name,

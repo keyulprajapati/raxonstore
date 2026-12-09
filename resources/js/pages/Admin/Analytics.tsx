@@ -5,7 +5,6 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 export default function Analytics({
     totalClicks,
     amazonClicks,
-    flipkartClicks,
     chartData,
     clicks,
     page,
@@ -15,7 +14,7 @@ export default function Analytics({
     return (
         <AdminLayout title="Redirect Analytics">
             <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Card className="border-border shadow-none">
                         <CardContent className="p-4">
                             <p className="text-xs text-muted-foreground">Total Outbound Redirects</p>
@@ -26,12 +25,6 @@ export default function Analytics({
                         <CardContent className="p-4">
                             <p className="text-xs text-muted-foreground">Amazon Redirects</p>
                             <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-primary">{amazonClicks}</p>
-                        </CardContent>
-                    </Card>
-                    <Card className="border-border shadow-none">
-                        <CardContent className="p-4">
-                            <p className="text-xs text-muted-foreground">Flipkart Redirects</p>
-                            <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-[#1D4ED8]">{flipkartClicks}</p>
                         </CardContent>
                     </Card>
                 </div>

@@ -33,7 +33,6 @@ final class AnalyticsController extends Controller
         return Inertia::render('Admin/Analytics', [
             'totalClicks' => $stats['totalClicks'],
             'amazonClicks' => $stats['amazonClicks'],
-            'flipkartClicks' => $stats['flipkartClicks'],
             'chartData' => $stats['chartData'],
             'clicks' => RedirectClickResource::collection($clicksPaginator->items())->resolve($request),
             'page' => $clicksPaginator->currentPage(),

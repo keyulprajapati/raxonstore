@@ -9,7 +9,6 @@ export interface ProductCardData {
     slug: string;
     shortDescription: string;
     amazonUrl: string | null;
-    flipkartUrl: string | null;
     thumbnailUrl: string;
     isFeatured?: boolean;
     category?: { name: string; slug: string } | null;

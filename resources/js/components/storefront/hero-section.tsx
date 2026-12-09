@@ -134,8 +134,8 @@ export function HeroSection({
                                 </p>
                                 <p className="text-charcoal/80 mt-0.5 text-[11px]">
                                     {productCount > 0
-                                        ? `${productCount} verified essentials on Amazon & Flipkart`
-                                        : 'Trusted across India on Amazon & Flipkart'}
+                                        ? `${productCount} verified essentials on Amazon`
+                                        : 'Trusted across India on Amazon'}
                                 </p>
                             </div>
                         </div>

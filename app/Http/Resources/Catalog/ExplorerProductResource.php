@@ -24,7 +24,6 @@ final class ExplorerProductResource extends JsonResource
             'slug' => $this->slug,
             'shortDescription' => $this->short_description ?? '',
             'amazonUrl' => $this->amazon_url,
-            'flipkartUrl' => $this->flipkart_url,
             'thumbnailUrl' => $this->thumbnail_url,
             'isFeatured' => (bool) $this->is_featured,
             'sku' => $this->sku,

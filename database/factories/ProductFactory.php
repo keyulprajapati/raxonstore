@@ -25,7 +25,6 @@ class ProductFactory extends Factory
             'highlights' => [fake()->sentence(), fake()->sentence()],
             'specifications' => [['label' => 'Brand', 'value' => 'Radiant']],
             'amazon_url' => 'https://www.amazon.in/dp/B0EXAMPLE1',
-            'flipkart_url' => '',
             'thumbnail_url' => '/images/raxon/school-stationery/adjustable-study-table-green.png',
             'status' => 'ACTIVE',
             'is_featured' => false,

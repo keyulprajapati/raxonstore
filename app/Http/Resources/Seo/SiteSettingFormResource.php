@@ -57,7 +57,6 @@ final class SiteSettingFormResource extends JsonResource
             ],
             'contact_email' => $this->contact_email,
             'amazon_store_url' => $this->amazon_store_url ?? '',
-            'flipkart_store_url' => $this->flipkart_store_url ?? '',
         ];
     }
 }

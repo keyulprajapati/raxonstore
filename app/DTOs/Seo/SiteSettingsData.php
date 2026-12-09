@@ -39,7 +39,6 @@ final readonly class SiteSettingsData
         public array $footerQuickLinks,
         public string $contactEmail,
         public string $amazonStoreUrl,
-        public string $flipkartStoreUrl,
     ) {}
 
     /**
@@ -80,7 +79,6 @@ final readonly class SiteSettingsData
             'footer_quick_links' => $mapLinks($this->footerQuickLinks),
             'contact_email' => $this->contactEmail,
             'amazon_store_url' => $this->amazonStoreUrl,
-            'flipkart_store_url' => $this->flipkartStoreUrl,
         ];
     }
 }

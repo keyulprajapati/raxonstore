@@ -1,4 +1,4 @@
-import { ExternalLink, MousePointerClick, Package, ShoppingBag } from 'lucide-react';
+import { Globe, MousePointerClick, Package, ShoppingBag } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import type { DashboardStats } from '../types';
 
@@ -16,7 +16,7 @@ export function DashboardKpiGrid({ stats }: { stats: DashboardStats }) {
         {
             label: 'Total Outbound Clicks',
             value: stats.totalClicks,
-            meta: 'Amazon & Flipkart combined',
+            meta: 'All tracked Amazon redirects',
             icon: MousePointerClick,
         },
         {
@@ -26,10 +26,10 @@ export function DashboardKpiGrid({ stats }: { stats: DashboardStats }) {
             icon: ShoppingBag,
         },
         {
-            label: 'Flipkart Redirects',
-            value: stats.flipkartClicks,
-            meta: shareText(stats.flipkartClicks),
-            icon: ExternalLink,
+            label: 'Indexed SEO Pages',
+            value: stats.indexedPagesCount,
+            meta: `${stats.mediaCount} local media assets`,
+            icon: Globe,
         },
     ];
 

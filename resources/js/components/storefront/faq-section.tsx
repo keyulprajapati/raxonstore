@@ -7,13 +7,13 @@ const DEFAULT_FAQS = [
         id: 'faq-1',
         question: 'Where can I buy Radiant products?',
         answer:
-            'Radiant products are sold through our official listings on Amazon India and Flipkart. Choose any item and tap Shop on Amazon or Shop on Flipkart to open the verified marketplace listing in a new tab.',
+            'Radiant products are sold through our official store and listings on Amazon India. Choose any item and tap Shop on Amazon to open the verified Amazon listing in a new tab.',
     },
     {
         id: 'faq-2',
         question: 'How do delivery, warranty, and returns work?',
         answer:
-            'Amazon or Flipkart handles checkout, delivery timelines, tracking, and return windows. Please check the marketplace product page for delivery availability to your pin code and exact return coverage.',
+            'Amazon handles checkout, delivery timelines, tracking, and return windows. Please check the Amazon product page for delivery availability to your pin code and exact return coverage.',
     },
     {
         id: 'faq-3',

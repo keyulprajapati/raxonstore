@@ -32,7 +32,6 @@ final class AdminProductRowResource extends JsonResource
             'status' => $status,
             'isFeatured' => (bool) $this->is_featured,
             'amazonUrl' => $this->amazon_url,
-            'flipkartUrl' => $this->flipkart_url,
             'includeInSitemap' => (bool) $this->include_in_sitemap,
             'clickCount' => (int) $this->click_count,
             'updatedAt' => $this->updated_at?->toISOString() ?? '',

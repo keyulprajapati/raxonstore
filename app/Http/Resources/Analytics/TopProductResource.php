@@ -30,7 +30,6 @@ final class TopProductResource extends JsonResource
             'thumbnailUrl' => $this->thumbnail_url,
             'status' => $status,
             'amazonUrl' => $this->amazon_url,
-            'flipkartUrl' => $this->flipkart_url,
             'clickCount' => (int) $this->click_count,
         ];
     }

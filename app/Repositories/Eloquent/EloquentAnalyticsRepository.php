@@ -21,7 +21,7 @@ final class EloquentAnalyticsRepository implements AnalyticsRepositoryInterface
         return Product::query()
             ->active()
             ->where('slug', $slug)
-            ->first(['id', 'slug', 'amazon_url', 'flipkart_url']);
+            ->first(['id', 'slug', 'amazon_url']);
     }
 
     public function recordClickAndIncrement(
@@ -56,7 +56,6 @@ final class EloquentAnalyticsRepository implements AnalyticsRepositoryInterface
 
         return [
             'AMAZON' => (int) ($counts[MarketplacePlatform::AMAZON->value] ?? 0),
-            'FLIPKART' => (int) ($counts[MarketplacePlatform::FLIPKART->value] ?? 0),
             'TOTAL' => (int) $counts->sum(),
         ];
     }

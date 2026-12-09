@@ -171,7 +171,6 @@ final readonly class ProductQueryService
             'highlights' => [],
             'specifications' => [['label' => 'Brand', 'value' => 'Radiant']],
             'amazon_url' => '',
-            'flipkart_url' => '',
             'thumbnail_url' => '/images/raxon/school-stationery/adjustable-study-table-green.png',
             'images' => [],
             'status' => 'ACTIVE',

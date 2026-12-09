@@ -37,7 +37,7 @@ class RadiantSeeder extends Seeder
                     ['label' => 'Products', 'href' => '/products'],
                     ['label' => 'About', 'href' => '/about'],
                 ],
-                'hero_badge' => 'Official Storefront • Verified Amazon & Flipkart Links',
+                'hero_badge' => 'Official Storefront • Verified Amazon Links',
                 'hero_title' => 'Thoughtful Study Tables, Storage Racks & Home Essentials',
                 'hero_subtitle' => "Discover Radiant's engineered household essentials—designed for compact Indian homes, ergonomic work-from-home setups, and effortless everyday living.",
                 'hero_image_url' => '/images/hero-workspace.jpg',
@@ -48,13 +48,13 @@ class RadiantSeeder extends Seeder
                 'site_url' => env('NEXT_PUBLIC_SITE_URL', env('APP_URL', 'http://localhost:8000')),
                 'default_seo_title' => 'Radiant | Study Tables, Storage Racks & Home Essentials',
                 'title_template' => '%s | Radiant',
-                'default_seo_description' => 'Shop Radiant ergonomic study tables, multipurpose racks, kitchen organizers, and household essentials directly via official Amazon and Flipkart links.',
+                'default_seo_description' => 'Shop Radiant ergonomic study tables, multipurpose racks, kitchen organizers, and household essentials directly via official Amazon links.',
                 'default_og_image' => '/images/raxon/school-stationery/adjustable-study-table-green.png',
                 'twitter_handle' => '@radiantliving',
                 'robots_allow_all' => true,
                 'robots_disallow_paths' => "/admin\n/api",
-                'footer_text' => 'Radiant Home & Workspace Essentials. Currently fulfilling securely via Amazon India and Flipkart.',
-                'footer_notice' => 'Direct marketplace redirect storefront — purchases complete on Amazon & Flipkart.',
+                'footer_text' => 'Radiant Home & Workspace Essentials. Currently fulfilling securely via Amazon India.',
+                'footer_notice' => 'Direct marketplace redirect storefront — purchases complete on Amazon.',
                 'footer_catalog_links' => [
                     ['label' => 'Home', 'href' => '/'],
                     ['label' => 'All Products', 'href' => '/products'],
@@ -66,7 +66,6 @@ class RadiantSeeder extends Seeder
                 ],
                 'contact_email' => 'support@radiant.in',
                 'amazon_store_url' => '',
-                'flipkart_store_url' => '',
             ]
         );
 
@@ -95,7 +94,7 @@ class RadiantSeeder extends Seeder
                 'seo_description' => 'Browse the complete Radiant catalog of adjustable study tables, multipurpose racks, kitchen organizers, and household utility products.',
                 'seo_keywords' => 'radiant catalog, adjustable study table, multipurpose storage rack, dish drying rack',
                 'og_title' => 'Radiant Product Catalog',
-                'og_description' => 'Browse all Radiant workspace and home storage essentials with official Amazon & Flipkart purchase links.',
+                'og_description' => 'Browse all Radiant workspace and home storage essentials with official Amazon purchase links.',
                 'og_image' => '/images/raxon/multipurpose-rack/4-layer-storage-rack-plastic.jpg',
                 'hero_headline' => 'Curated Home & Study Essentials',
                 'hero_body' => 'Filter by category or search our collection. Every product links directly to verified marketplace listings.',

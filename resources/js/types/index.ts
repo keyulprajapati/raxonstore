@@ -2,7 +2,7 @@ export type UserRole = 'OWNER' | 'ADMIN' | 'STAFF';
 
 export type ProductStatus = 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
 
-export type MarketplacePlatform = 'AMAZON' | 'FLIPKART';
+export type MarketplacePlatform = 'AMAZON';
 
 export type SitemapChangeFreq = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 

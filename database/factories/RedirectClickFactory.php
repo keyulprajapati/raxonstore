@@ -14,7 +14,7 @@ class RedirectClickFactory extends Factory
     {
         return [
             'product_id' => Product::factory(),
-            'platform' => fake()->randomElement(['AMAZON', 'FLIPKART']),
+            'platform' => 'AMAZON',
             'target_url' => 'https://www.amazon.in/dp/B0EXAMPLE1',
             'referrer' => '',
             'user_agent' => 'Mozilla/5.0',

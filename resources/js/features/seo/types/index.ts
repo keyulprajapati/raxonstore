@@ -70,5 +70,4 @@ export type SiteSettingsFormValues = {
     footer_quick_links: NavLinkItem[];
     contact_email: string;
     amazon_store_url: string;
-    flipkart_store_url: string;
 };

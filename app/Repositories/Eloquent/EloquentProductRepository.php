@@ -45,8 +45,6 @@ final class EloquentProductRepository implements ProductRepositoryInterface
 
         if ($filters->marketplace === MarketplacePlatform::AMAZON->value) {
             $query->whereNotNull('amazon_url')->where('amazon_url', '!=', '');
-        } elseif ($filters->marketplace === MarketplacePlatform::FLIPKART->value) {
-            $query->whereNotNull('flipkart_url')->where('flipkart_url', '!=', '');
         }
 
         if ($filters->sitemapFilter === 'INDEXED') {
@@ -90,7 +88,6 @@ final class EloquentProductRepository implements ProductRepositoryInterface
                 'slug',
                 'short_description',
                 'amazon_url',
-                'flipkart_url',
                 'thumbnail_url',
                 'is_featured',
                 'sku',

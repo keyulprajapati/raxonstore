@@ -32,7 +32,6 @@ final class DashboardController extends Controller
                 'draftProducts' => $stats['draftProducts'],
                 'totalClicks' => $stats['totalClicks'],
                 'amazonClicks' => $stats['amazonClicks'],
-                'flipkartClicks' => $stats['flipkartClicks'],
                 'indexedPagesCount' => $stats['indexedPagesCount'],
                 'mediaCount' => $stats['mediaCount'],
                 'chartData' => $stats['chartData'],

@@ -1,7 +1,6 @@
 export interface ClicksDayPoint {
     date: string;
     amazon: number;
-    flipkart: number;
 }
 
 export interface TopProductStat {
@@ -11,7 +10,6 @@ export interface TopProductStat {
     thumbnailUrl: string;
     status: string;
     amazonUrl: string | null;
-    flipkartUrl: string | null;
     clickCount: number;
 }
 
@@ -29,7 +27,6 @@ export interface DashboardStats {
     draftProducts: number;
     totalClicks: number;
     amazonClicks: number;
-    flipkartClicks: number;
     indexedPagesCount: number;
     mediaCount: number;
     chartData: ClicksDayPoint[];
@@ -50,7 +47,6 @@ export interface ClickRow {
 export interface AnalyticsPageData {
     totalClicks: number;
     amazonClicks: number;
-    flipkartClicks: number;
     chartData: ClicksDayPoint[];
     clicks: ClickRow[];
     page: number;

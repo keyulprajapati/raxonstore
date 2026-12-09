@@ -3,14 +3,13 @@ import { SearchableSelect } from '@/components/admin/searchable-select';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import type { CatalogFilterState, CatalogMarketplaceFilter, CatalogSortOption, ExplorerCategory } from '../types';
+import type { CatalogFilterState, CatalogSortOption, ExplorerCategory } from '../types';
 
 interface CatalogFilterBarProps {
     query: string;
     categorySlug: string;
     categories: ExplorerCategory[];
     totalCount: number;
-    marketplace: CatalogMarketplaceFilter;
     featuredOnly: boolean;
     sortBy: CatalogSortOption;
     showAdvanced: boolean;
@@ -28,7 +27,6 @@ export function CatalogFilterBar({
     categorySlug,
     categories,
     totalCount,
-    marketplace,
     featuredOnly,
     sortBy,
     showAdvanced,
@@ -107,7 +105,7 @@ export function CatalogFilterBar({
             </div>
 
             {showAdvanced ? (
-                <div className="border-line grid gap-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="border-line grid gap-3 border-t pt-3 sm:grid-cols-3">
                     <div className="space-y-1">
                         <span className="text-xs font-medium text-muted">Category</span>
                         <SearchableSelect
@@ -119,23 +117,6 @@ export function CatalogFilterBar({
                             emptyText="No matching category."
                             className="bg-white font-normal"
                         />
-                    </div>
-
-                    <div className="space-y-1">
-                        <span className="text-xs font-medium text-muted">Marketplace Availability</span>
-                        <Select
-                            value={marketplace}
-                            onValueChange={(val) => onUpdateFilters({ marketplace: val as CatalogMarketplaceFilter })}
-                        >
-                            <SelectTrigger className="h-8 w-full bg-white text-xs">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="ALL">All Marketplaces</SelectItem>
-                                <SelectItem value="AMAZON">Available on Amazon</SelectItem>
-                                <SelectItem value="FLIPKART">Available on Flipkart</SelectItem>
-                            </SelectContent>
-                        </Select>
                     </div>
 
                     <div className="space-y-1">

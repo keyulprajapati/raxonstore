@@ -1,4 +1,4 @@
-import { AmazonBrandIcon, FlipkartBrandIcon } from '@/components/brand/marketplace-icons';
+import { AmazonBrandIcon } from '@/components/brand/marketplace-icons';
 import { ProductGallery } from '@/components/storefront/product-gallery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,6 @@ export function ProductFullWidthPreviewDialog({
     galleryImages,
 }: ProductFullWidthPreviewDialogProps) {
     const hasAmazon = Boolean(values.amazon_url?.trim());
-    const hasFlipkart = Boolean(values.flipkart_url?.trim());
     const highlights = (values.highlights || []).filter(Boolean);
     const specifications = (values.specifications || []).filter((s) => s.label?.trim() || s.value?.trim());
 
@@ -109,24 +108,11 @@ export function ProductFullWidthPreviewDialog({
                                                 Buy on Amazon
                                                 <ArrowUpRight className="ml-1.5 h-4 w-4" />
                                             </Button>
-                                        ) : null}
-                                        {hasFlipkart ? (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="lg"
-                                                className="border-border hover:border-primary h-10 min-w-[180px] flex-1 bg-white"
-                                            >
-                                                <FlipkartBrandIcon className="mr-2 h-4 w-4" />
-                                                Buy on Flipkart
-                                                <ArrowUpRight className="ml-1.5 h-4 w-4" />
-                                            </Button>
-                                        ) : null}
-                                        {!hasAmazon && !hasFlipkart ? (
+                                        ) : (
                                             <p className="text-muted-foreground text-xs">
-                                                Add an Amazon or Flipkart URL in the editor to display CTA buttons.
+                                                Add an Amazon URL in the editor to display the CTA button.
                                             </p>
-                                        ) : null}
+                                        )}
                                     </div>
                                 </div>
 

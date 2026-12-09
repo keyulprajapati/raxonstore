@@ -24,7 +24,7 @@ export default function Dashboard({ stats }: { stats: DashboardStats }) {
                         <CardHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3.5">
                             <div>
                                 <CardTitle className="font-heading text-[15px] font-semibold">Marketplace Redirects (Last 14 Days)</CardTitle>
-                                <p className="text-xs text-muted-foreground">Outbound clicks via /go/[slug] to Amazon and Flipkart</p>
+                                <p className="text-xs text-muted-foreground">Outbound clicks via /go/[slug] to Amazon</p>
                             </div>
                             <Link href={adminRoutes.analytics()} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 text-xs')}>
                                 Full Analytics

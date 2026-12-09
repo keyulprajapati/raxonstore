@@ -42,7 +42,7 @@ export function SiteSettingsLivePreview({
     const secondaryHref = values.hero_secondary_cta_href?.trim() || '';
 
     const footerText = values.footer_text?.trim() || 'Radiant Home & Workspace Essentials.';
-    const footerNotice = values.footer_notice?.trim() || 'Direct marketplace redirect storefront — purchases complete on Amazon & Flipkart.';
+    const footerNotice = values.footer_notice?.trim() || 'Direct marketplace redirect storefront — purchases complete on Amazon.';
     const contactEmail = values.contact_email?.trim() || 'support@radiant.in';
     const footerCatalogLinks = parseNavLinks(values.footer_catalog_links, DEFAULT_FOOTER_CATALOG_LINKS);
     const footerQuickLinks = parseNavLinks(values.footer_quick_links, DEFAULT_FOOTER_QUICK_LINKS);

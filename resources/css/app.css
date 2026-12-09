@@ -30,8 +30,6 @@
 
     --amazon-bg: #fdca51;
     --amazon-fg: #111111;
-    --flipkart-bg: #0263de;
-    --flipkart-fg: #ffffff;
 
     --header-h: 63px;
     --announce-h: 0px;
@@ -145,8 +143,6 @@ html:has([data-announcement]) {
     --color-line: var(--brand-border);
     --color-amazon: var(--amazon-bg);
     --color-amazon-fg: var(--amazon-fg);
-    --color-flipkart: var(--flipkart-bg);
-    --color-flipkart-fg: var(--flipkart-fg);
 
     --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display: var(--font-sora), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -297,9 +293,6 @@ html:has([data-announcement]) {
     }
     .btn-amazon {
         @apply bg-amazon text-amazon-fg border-black/15 hover:bg-[#f2bd3a];
-    }
-    .btn-flipkart {
-        @apply bg-flipkart text-flipkart-fg hover:bg-[#0a56bf];
     }
     .card-media {
         background:

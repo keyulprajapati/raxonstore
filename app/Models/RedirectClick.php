@@ -15,7 +15,7 @@ class RedirectClick extends Model
 
     public const UPDATED_AT = null;
 
-    public const PLATFORMS = ['AMAZON', 'FLIPKART'];
+    public const PLATFORMS = ['AMAZON'];
 
     protected $fillable = [
         'product_id',

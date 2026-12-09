@@ -60,7 +60,6 @@ final class DomainArchitectureTest extends TestCase
             highlights: ['Compact', 'Sturdy'],
             specifications: [new ProductSpecData('Brand', 'Radiant')],
             amazonUrl: 'https://www.amazon.in/dp/B0000001',
-            flipkartUrl: null,
             thumbnailUrl: '/images/raxon/school-stationery/adjustable-study-table-green.png',
             images: [new ProductImageData('/images/raxon/school-stationery/adjustable-study-table-green.png', '')],
             status: ProductStatus::ACTIVE,
@@ -107,20 +106,20 @@ final class DomainArchitectureTest extends TestCase
             'name' => 'Laptop Table',
             'slug' => 'laptop-table-unit',
             'thumbnail_url' => '/images/raxon/school-stationery/adjustable-study-table-green.png',
-            'flipkart_url' => 'https://www.flipkart.com/p/test',
+            'amazon_url' => 'https://www.amazon.in/dp/B0TEST0001',
             'status' => ProductStatus::ACTIVE,
             'sitemap_change_freq' => SitemapChangeFreq::WEEKLY,
         ]);
 
         $resolved = $action->execute(new RedirectRequestData(
             slug: 'laptop-table-unit',
-            platform: MarketplacePlatform::FLIPKART,
+            platform: MarketplacePlatform::AMAZON,
             referrer: 'https://radiant.test',
             userAgent: 'PHPUnit',
         ));
 
         $this->assertTrue($resolved->external);
-        $this->assertSame('https://www.flipkart.com/p/test', $resolved->url);
+        $this->assertSame('https://www.amazon.in/dp/B0TEST0001', $resolved->url);
         $this->assertSame(1, $product->fresh()->click_count);
     }
 

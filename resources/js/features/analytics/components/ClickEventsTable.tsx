@@ -25,8 +25,7 @@ export function ClickEventsTable({ clicks, page, pageSize, total }: ClickEventsT
             <CardContent className="p-0">
                 {total === 0 ? (
                     <div className="p-8 text-center text-xs text-muted-foreground">
-                        No outbound clicks recorded yet. Click &ldquo;Buy on Amazon&rdquo; or &ldquo;Buy on Flipkart&rdquo; on the storefront to
-                        log redirect events.
+                        No outbound clicks recorded yet. Click &ldquo;Shop on Amazon&rdquo; on the storefront to log redirect events.
                     </div>
                 ) : (
                     <div>

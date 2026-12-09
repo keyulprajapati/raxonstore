@@ -66,7 +66,6 @@ export function StorefrontCatalogExplorer(props: StorefrontCatalogExplorerProps)
                     categorySlug={categorySlug}
                     categories={props.categories}
                     totalCount={props.products.length}
-                    marketplace={marketplace}
                     featuredOnly={featuredOnly}
                     sortBy={sortBy}
                     showAdvanced={showAdvanced}

@@ -27,8 +27,8 @@ const PILLARS = [
     },
     {
         icon: Globe2,
-        title: 'Verified Marketplaces',
-        text: 'Direct links to official Amazon India and Flipkart product pages for trusted delivery and returns.',
+        title: 'Verified Amazon Store',
+        text: 'Direct links to official Amazon India product pages for trusted delivery and returns.',
     },
 ] as const;
 
@@ -139,8 +139,8 @@ export default function About({ seo, brandName, heroHeadline, heroBody }: AboutP
             </section>
 
             <CtaBannerSection
-                heading={`Find ${brandName} on Amazon and Flipkart`}
-                text="Every product page links straight to its official marketplace listing."
+                heading={`Find ${brandName} on Amazon`}
+                text="Every product page links straight to its official Amazon listing."
                 cta={{ label: 'Shop all products', href: '/products' }}
                 background="forest"
             />

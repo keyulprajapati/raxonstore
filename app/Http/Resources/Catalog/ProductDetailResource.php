@@ -28,7 +28,6 @@ final class ProductDetailResource extends JsonResource
             'highlights' => $this->highlights ?? [],
             'specifications' => $this->specifications ?? [],
             'amazonUrl' => $this->amazon_url,
-            'flipkartUrl' => $this->flipkart_url,
             'thumbnailUrl' => $this->thumbnail_url,
             'isFeatured' => (bool) $this->is_featured,
             'seoDescription' => $this->seo_description ?? '',

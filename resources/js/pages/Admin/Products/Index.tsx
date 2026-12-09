@@ -79,7 +79,7 @@ export default function Index(props: ProductsIndexProps) {
                         <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-4 w-4 rounded-tl border-t-2 border-l-2 border-primary" />
                         <span aria-hidden="true" className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 rounded-br border-r-2 border-b-2 border-primary" />
                         <h2 className="font-heading text-base font-semibold text-foreground">No products found</h2>
-                        <p className="mt-1 text-xs text-muted-foreground">Create a product with Amazon/Flipkart links and SEO metadata or adjust your filters.</p>
+                        <p className="mt-1 text-xs text-muted-foreground">Create a product with Amazon links and SEO metadata or adjust your filters.</p>
                         <Link href={adminRoutes.productCreate()} className={cn(buttonVariants({ size: 'sm' }), 'mt-4 h-8 text-xs')}>
                             Create Product
                         </Link>

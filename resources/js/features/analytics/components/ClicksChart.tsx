@@ -7,10 +7,6 @@ const chartConfig = {
         label: 'Amazon Redirects',
         color: 'var(--chart-1)',
     },
-    flipkart: {
-        label: 'Flipkart Redirects',
-        color: 'var(--chart-2)',
-    },
 } satisfies ChartConfig;
 
 export function ClicksChart({ data }: { data: ClicksDayPoint[] }) {
@@ -22,7 +18,6 @@ export function ClicksChart({ data }: { data: ClicksDayPoint[] }) {
                 <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar dataKey="amazon" fill="var(--color-amazon)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="flipkart" fill="var(--color-flipkart)" radius={[4, 4, 0, 0]} />
             </BarChart>
         </ChartContainer>
     );

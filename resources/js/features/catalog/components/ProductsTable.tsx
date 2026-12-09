@@ -97,9 +97,11 @@ export function ProductsTable({
                 header: 'Redirects',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-1">
-                        {row.original.amazonUrl ? <Badge className="rounded-full bg-[#E8F5EE] text-[10px] text-[#157A4A]">Amazon</Badge> : null}
-                        {row.original.flipkartUrl ? <Badge className="rounded-full bg-[#E6F0FE] text-[10px] text-[#1D4ED8]">Flipkart</Badge> : null}
-                        {!row.original.amazonUrl && !row.original.flipkartUrl ? <span className="text-[11px] text-muted-foreground">None</span> : null}
+                        {row.original.amazonUrl ? (
+                            <Badge className="rounded-full bg-[#E8F5EE] text-[10px] text-[#157A4A]">Amazon</Badge>
+                        ) : (
+                            <span className="text-[11px] text-muted-foreground">None</span>
+                        )}
                     </div>
                 ),
             },

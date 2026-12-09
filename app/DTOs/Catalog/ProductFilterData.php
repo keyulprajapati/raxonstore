@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 final readonly class ProductFilterData
 {
-    private const ALLOWED_MARKETPLACES = ['AMAZON', 'FLIPKART'];
+    private const ALLOWED_MARKETPLACES = ['AMAZON'];
 
     private const ALLOWED_SITEMAP = ['INDEXED', 'EXCLUDED'];
 

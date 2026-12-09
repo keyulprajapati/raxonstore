@@ -47,7 +47,6 @@ class SiteSetting extends Model
         'footer_quick_links',
         'contact_email',
         'amazon_store_url',
-        'flipkart_store_url',
     ];
 
     protected function casts(): array

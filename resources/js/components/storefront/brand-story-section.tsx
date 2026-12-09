@@ -24,7 +24,7 @@ const PURPOSE_PILLARS = [
     {
         icon: ShieldCheck,
         title: 'Verified Delivery',
-        text: 'Fulfilled directly on Amazon & Flipkart.',
+        text: 'Fulfilled directly on Amazon.',
         imageUrl: '/images/hero-workspace.jpg',
     },
 ] as const;
@@ -76,7 +76,7 @@ const STORY_BADGES = [
     { icon: Layers, title: 'Compact Engineering', text: 'Designed for smart floor & wall use' },
     { icon: CheckCircle2, title: 'Ergonomic Comfort', text: 'Work or study comfortably anywhere' },
     { icon: ShieldCheck, title: 'Reliable Quality', text: 'Durable frames & hardware' },
-    { icon: Truck, title: 'Official Marketplaces', text: 'Amazon & Flipkart fulfillment' },
+    { icon: Truck, title: 'Official Amazon Store', text: 'Direct Amazon fulfillment' },
 ] as const;
 
 export function BrandStorySection({ brandName }: { brandName: string }) {
@@ -114,7 +114,7 @@ export function BrandStorySection({ brandName }: { brandName: string }) {
                             {brandName} was built around a practical idea: thoughtful furniture and organizers should maximize your space without complicating assembly or daily routines.
                         </p>
                         <p>
-                            From adjustable laptop tables and foldable wall desks to floating shelves and home utility tools, every item links straight to verified Amazon and Flipkart listings.
+                            From adjustable laptop tables and foldable wall desks to floating shelves and home utility tools, every item links straight to verified Amazon listings.
                         </p>
                     </div>
                     <PillButton link={{ label: 'Our story', href: '/about' }} className="mt-4 self-start px-3.5" />

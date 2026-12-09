@@ -7,7 +7,6 @@ namespace App\Enums;
 enum MarketplacePlatform: string
 {
     case AMAZON = 'AMAZON';
-    case FLIPKART = 'FLIPKART';
 
     /**
      * @return list<string>
@@ -26,7 +25,6 @@ enum MarketplacePlatform: string
     {
         return match ($this) {
             self::AMAZON => 'Amazon',
-            self::FLIPKART => 'Flipkart',
         };
     }
 }

@@ -306,7 +306,6 @@ final readonly class SeoService
 
         $pushUnique(['path' => '/products?featured=1', 'label' => 'Featured Collection', 'group' => 'Filter']);
         $pushUnique(['path' => '/products?marketplace=amazon', 'label' => 'Amazon Listed Products', 'group' => 'Filter']);
-        $pushUnique(['path' => '/products?marketplace=flipkart', 'label' => 'Flipkart Listed Products', 'group' => 'Filter']);
         $pushUnique(['path' => '/products?sort=popular', 'label' => 'Most Popular Products', 'group' => 'Filter']);
 
         return $routes;

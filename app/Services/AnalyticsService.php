@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Enums\MarketplacePlatform;
 use App\Models\RedirectClick;
 use App\Repositories\Contracts\AnalyticsRepositoryInterface;
 use App\Repositories\Contracts\ProductRepositoryInterface;
@@ -39,7 +38,6 @@ final readonly class AnalyticsService
             'draftProducts' => $productCounts['DRAFT'],
             'totalClicks' => $clickCounts['TOTAL'],
             'amazonClicks' => $clickCounts['AMAZON'],
-            'flipkartClicks' => $clickCounts['FLIPKART'],
             'topProducts' => $this->analyticsRepository->listTopProducts(5),
             'recentActivities' => $this->analyticsRepository->listRecentActivities(8),
             'chartData' => $this->buildChartData($clicksLast14Days),
@@ -58,14 +56,14 @@ final readonly class AnalyticsService
 
     /**
      * @param  iterable<RedirectClick>  $clicks
-     * @return list<array{date: string, amazon: int, flipkart: int}>
+     * @return list<array{date: string, amazon: int}>
      */
     private function buildChartData(iterable $clicks): array
     {
         $dayMap = [];
         for ($i = self::CLICK_CHART_DAYS - 1; $i >= 0; $i--) {
             $label = Carbon::now()->subDays($i)->format('d M');
-            $dayMap[$label] = ['date' => $label, 'amazon' => 0, 'flipkart' => 0];
+            $dayMap[$label] = ['date' => $label, 'amazon' => 0];
         }
 
         foreach ($clicks as $click) {
@@ -74,11 +72,7 @@ final readonly class AnalyticsService
                 continue;
             }
 
-            if ($click->platform === MarketplacePlatform::FLIPKART) {
-                $dayMap[$label]['flipkart']++;
-            } else {
-                $dayMap[$label]['amazon']++;
-            }
+            $dayMap[$label]['amazon']++;
         }
 
         return array_values($dayMap);

@@ -1,6 +1,6 @@
 import { ArrowUpRight, Eye, Globe, Maximize2 } from 'lucide-react';
 import { useState } from 'react';
-import { AmazonBrandIcon, FlipkartBrandIcon } from '@/components/brand/marketplace-icons';
+import { AmazonBrandIcon } from '@/components/brand/marketplace-icons';
 import { ProductCard } from '@/components/storefront/product-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,6 @@ export function ProductLivePreview({ values, categoryName, siteUrl }: ProductLiv
     const totalImagesCount = 1 + galleryImages.length;
 
     const hasAmazon = Boolean(values.amazon_url?.trim());
-    const hasFlipkart = Boolean(values.flipkart_url?.trim());
     const titleLen = effectiveTitle.length;
     const descLen = effectiveDesc.length;
 
@@ -102,17 +101,9 @@ export function ProductLivePreview({ values, categoryName, siteUrl }: ProductLiv
                                             Buy on Amazon
                                             <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
                                         </Button>
-                                    ) : null}
-                                    {hasFlipkart ? (
-                                        <Button type="button" variant="outline" size="sm" className="h-8 flex-1 bg-white text-xs">
-                                            <FlipkartBrandIcon className="mr-1.5 h-3.5 w-3.5" />
-                                            Buy on Flipkart
-                                            <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
-                                        </Button>
-                                    ) : null}
-                                    {!hasAmazon && !hasFlipkart ? (
-                                        <p className="text-[11px] text-muted-foreground">Add an Amazon or Flipkart URL to enable redirect buttons.</p>
-                                    ) : null}
+                                    ) : (
+                                        <p className="text-[11px] text-muted-foreground">Add an Amazon URL to enable redirect buttons.</p>
+                                    )}
                                 </div>
                             </div>
 
@@ -133,7 +124,6 @@ export function ProductLivePreview({ values, categoryName, siteUrl }: ProductLiv
                                     slug: effectiveSlug,
                                     shortDescription: values.short_description || 'Short description preview.',
                                     amazonUrl: values.amazon_url || null,
-                                    flipkartUrl: values.flipkart_url || null,
                                     thumbnailUrl,
                                     isFeatured: values.is_featured,
                                     category: categoryName ? { name: categoryName, slug: 'preview' } : null,

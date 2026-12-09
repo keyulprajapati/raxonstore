@@ -86,7 +86,6 @@ class ImportNextjsDataCommand extends Command
                         'footer_quick_links' => json_decode($row['footerQuickLinks'] ?? '[]', true) ?: [],
                         'contact_email' => $row['contactEmail'] ?? 'support@radiant.in',
                         'amazon_store_url' => $row['amazonStoreUrl'] ?? '',
-                        'flipkart_store_url' => $row['flipkartStoreUrl'] ?? '',
                     ]);
                 }
             }
@@ -145,7 +144,6 @@ class ImportNextjsDataCommand extends Command
                         'highlights' => json_decode($row['highlights'] ?? '[]', true) ?: [],
                         'specifications' => json_decode($row['specifications'] ?? '[]', true) ?: [],
                         'amazon_url' => $row['amazonUrl'] ?: null,
-                        'flipkart_url' => $row['flipkartUrl'] ?: null,
                         'thumbnail_url' => $row['thumbnailUrl'],
                         'status' => $row['status'] ?? 'ACTIVE',
                         'is_featured' => (bool) ($row['isFeatured'] ?? false),

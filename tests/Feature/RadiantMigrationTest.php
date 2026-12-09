@@ -168,7 +168,6 @@ class RadiantMigrationTest extends TestCase
             'highlights' => ['Solid engineered wood'],
             'specifications' => [['label' => 'Brand', 'value' => 'Radiant']],
             'amazon_url' => 'https://www.amazon.in/dp/B0TEST999',
-            'flipkart_url' => '',
             'thumbnail_url' => '/images/raxon/school-stationery/adjustable-study-table-green.png',
             'images' => [['url' => '/images/raxon/school-stationery/adjustable-study-table-green.png', 'alt' => 'Monitor Stand']],
             'status' => 'ACTIVE',

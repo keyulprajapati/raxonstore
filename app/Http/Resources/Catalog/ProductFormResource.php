@@ -37,7 +37,6 @@ final class ProductFormResource extends JsonResource
             'highlights' => $this->highlights ?? [],
             'specifications' => $this->specifications ?? [],
             'amazon_url' => $this->amazon_url ?? '',
-            'flipkart_url' => $this->flipkart_url ?? '',
             'thumbnail_url' => $this->thumbnail_url,
             'images' => $this->images->map(static fn($img): array => [
                 'url' => $img->url,
