@@ -23,7 +23,7 @@ final class CategorySummaryResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description ?? '',
-            'imageUrl' => $this->image_url ?? '',
+            'imageUrl' => $this->image_url ?: (string) ($this->fallback_image_url ?? ''),
             'count' => (int) ($this->products_count ?? 0),
         ];
     }

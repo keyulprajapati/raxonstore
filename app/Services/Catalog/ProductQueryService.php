@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Catalog;
 
 use App\DTOs\Catalog\ProductFilterData;
+use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Product;
 use App\Repositories\Contracts\ProductRepositoryInterface;
@@ -58,6 +59,19 @@ final readonly class ProductQueryService
             ->active()
             ->whereHas('products', static fn ($q) => $q->active())
             ->withCount(['products' => static fn ($q) => $q->active()])
+            ->addSelect([
+                'fallback_image_url' => Product::query()
+                    ->select('thumbnail_url')
+                    ->whereColumn('category_id', 'categories.id')
+                    ->where('status', ProductStatus::ACTIVE->value)
+                    ->whereNotNull('thumbnail_url')
+                    ->where('thumbnail_url', '!=', '')
+                    ->where('thumbnail_url', '!=', '/images/placeholder-product.png')
+                    ->orderByDesc('is_featured')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->limit(1),
+            ])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

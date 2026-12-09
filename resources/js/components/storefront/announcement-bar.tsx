@@ -1,4 +1,6 @@
+import { useMarqueeDuration } from '@/hooks/use-marquee-duration';
 import { Layers, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { useRef } from 'react';
 
 export interface AnnouncementItem {
     icon: 'truck' | 'layers' | 'shield' | 'sparkles';
@@ -6,7 +8,7 @@ export interface AnnouncementItem {
 }
 
 const DEFAULT_ANNOUNCEMENTS: AnnouncementItem[] = [
-    { icon: 'truck', text: 'Fast Shipping on Amazon & Flipkart' },
+    { icon: 'truck', text: 'Fast Shipping on Amazon' },
     { icon: 'layers', text: 'Space-Saving Home & Study Essentials' },
     { icon: 'shield', text: 'Sturdy Everyday Engineering' },
     { icon: 'sparkles', text: 'Verified Official Storefront Links' },
@@ -31,6 +33,9 @@ function AnnouncementIcon({ icon }: { icon: AnnouncementItem['icon'] }) {
  * Desktop (lg+): static evenly-spaced row. Mobile/tablet: smooth CSS ticker that pauses on hover/press.
  */
 export function AnnouncementBar({ items = DEFAULT_ANNOUNCEMENTS }: { items?: AnnouncementItem[] }) {
+    const tickerRef = useRef<HTMLUListElement>(null);
+    const tickerDuration = useMarqueeDuration(tickerRef, 38, items.length);
+
     if (!items || items.length === 0) return null;
 
     return (
@@ -46,7 +51,11 @@ export function AnnouncementBar({ items = DEFAULT_ANNOUNCEMENTS }: { items?: Ann
                 </ul>
 
                 <div className="w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] py-2 lg:hidden">
-                    <ul className="animate-ticker flex w-max hover:[animation-play-state:paused] active:[animation-play-state:paused] motion-reduce:animate-none">
+                    <ul
+                        ref={tickerRef}
+                        style={{ animationDuration: `${tickerDuration}s` }}
+                        className="animate-ticker flex w-max hover:[animation-play-state:paused] active:[animation-play-state:paused] motion-reduce:animate-none"
+                    >
                         {[...items, ...items].map((item, i) => (
                             <li
                                 key={i}

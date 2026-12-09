@@ -159,6 +159,7 @@ class MarketplaceProductSyncService
 
                 if ($product) {
                     $this->updateExistingProduct($product, $item, $categoryId, $defaultStatus);
+                    $this->backfillCategoryImage($categoryId, $item->thumbnailUrl);
                     $syncedProductIds[] = $product->id;
                     $updated++;
                     continue;
@@ -170,6 +171,7 @@ class MarketplaceProductSyncService
                 }
 
                 $newProduct = $this->createNewProduct($item, $categoryId, $defaultStatus, $connection->platform);
+                $this->backfillCategoryImage($categoryId, $item->thumbnailUrl);
                 $syncedProductIds[] = $newProduct->id;
                 $created++;
             }
@@ -297,6 +299,20 @@ class MarketplaceProductSyncService
         }
 
         return $product;
+    }
+
+    private function backfillCategoryImage(int $categoryId, ?string $thumbnailUrl): void
+    {
+        if (! $thumbnailUrl || $thumbnailUrl === '/images/placeholder-product.png') {
+            return;
+        }
+
+        Category::query()
+            ->where('id', $categoryId)
+            ->where(function ($q): void {
+                $q->whereNull('image_url')->orWhere('image_url', '');
+            })
+            ->update(['image_url' => $thumbnailUrl]);
     }
 
     private function resolveCategoryId(?string $categoryName, int $fallbackCategoryId): int

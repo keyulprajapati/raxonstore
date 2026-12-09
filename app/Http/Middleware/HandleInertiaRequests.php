@@ -43,6 +43,19 @@ final class HandleInertiaRequests extends Middleware
                 ->where('is_active', true)
                 ->whereHas('products', static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value))
                 ->withCount(['products' => static fn ($q) => $q->where('status', ProductStatus::ACTIVE->value)])
+                ->addSelect([
+                    'fallback_image_url' => Product::query()
+                        ->select('thumbnail_url')
+                        ->whereColumn('category_id', 'categories.id')
+                        ->where('status', ProductStatus::ACTIVE->value)
+                        ->whereNotNull('thumbnail_url')
+                        ->where('thumbnail_url', '!=', '')
+                        ->where('thumbnail_url', '!=', '/images/placeholder-product.png')
+                        ->orderByDesc('is_featured')
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->limit(1),
+                ])
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug', 'image_url'])
@@ -50,7 +63,7 @@ final class HandleInertiaRequests extends Middleware
                     'id' => (string) $c->id,
                     'name' => $c->name,
                     'slug' => $c->slug,
-                    'imageUrl' => $c->image_url ?? '',
+                    'imageUrl' => $c->image_url ?: (string) ($c->fallback_image_url ?? ''),
                     'count' => (int) $c->products_count,
                 ])
                 ->values()

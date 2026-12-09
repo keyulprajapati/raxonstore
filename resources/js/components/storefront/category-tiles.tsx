@@ -1,8 +1,9 @@
 import { AnimateOnScroll } from '@/components/storefront/animate-on-scroll';
 import { SectionHeading } from '@/components/storefront/sections-shared';
+import { useMarqueeDuration } from '@/hooks/use-marquee-duration';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, ChevronDown, ChevronUp, LayoutGrid } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export interface HomeCategoryTile {
     id: string;
@@ -15,6 +16,8 @@ export interface HomeCategoryTile {
 
 export function CategoryTilesSection({ categories }: { categories: HomeCategoryTile[] }) {
     const [showAll, setShowAll] = useState(false);
+    const marqueeRef = useRef<HTMLUListElement>(null);
+    const marqueeDuration = useMarqueeDuration(marqueeRef, 38, categories.length);
 
     if (categories.length === 0) return null;
 
@@ -44,7 +47,11 @@ export function CategoryTilesSection({ categories }: { categories: HomeCategoryT
                     className="mb-6 overflow-hidden py-1 [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
                 >
                     <div aria-label="Quick category browse">
-                        <ul className="animate-marquee flex w-max gap-2.5 focus-within:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap">
+                        <ul
+                            ref={marqueeRef}
+                            style={{ animationDuration: `${marqueeDuration}s` }}
+                            className="animate-marquee flex w-max gap-2.5 focus-within:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap"
+                        >
                             {[...categories, ...categories].map((cat, idx) => (
                                 <li key={`${cat.id}-${idx}`} aria-hidden={idx >= categories.length ? true : undefined} className="shrink-0">
                                     <Link
