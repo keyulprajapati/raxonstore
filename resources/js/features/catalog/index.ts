@@ -1,6 +1,5 @@
 export { CatalogCategoryChips } from './components/CatalogCategoryChips';
 export { CatalogFilterBar } from './components/CatalogFilterBar';
-export { CategoryFormCard } from './components/CategoryFormCard';
 export { CategoryTableCard } from './components/CategoryTableCard';
 export { ProductBasicDetailsCard } from './components/ProductBasicDetailsCard';
 export { ProductContentCard } from './components/ProductContentCard';

@@ -126,7 +126,11 @@ class RadiantMigrationTest extends TestCase
             ->get('/admin/dashboard')
             ->assertOk();
 
-        // STAFF cannot mutate products (OWNER/ADMIN only)
+        // STAFF cannot mutate products or open create/edit category pages (OWNER/ADMIN only)
+        $this->actingAs($staff)
+            ->get('/admin/categories/new')
+            ->assertForbidden();
+
         $this->actingAs($staff)
             ->post('/admin/categories', [
                 'name' => 'Test Cat',
@@ -146,7 +150,15 @@ class RadiantMigrationTest extends TestCase
     {
         $owner = User::where('role', 'OWNER')->firstOrFail();
 
-        $this->actingAs($owner)->post('/admin/categories', [
+        $this->actingAs($owner)
+            ->get('/admin/categories/new')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Categories/Form')
+                ->where('mode', 'create')
+            );
+
+        $createRes = $this->actingAs($owner)->post('/admin/categories', [
             'name' => 'Monitor Risers',
             'slug' => 'monitor-risers',
             'description' => 'Ergonomic risers',
@@ -155,9 +167,20 @@ class RadiantMigrationTest extends TestCase
             'sort_order' => 4,
             'is_active' => true,
             'include_in_sitemap' => true,
-        ])->assertRedirect();
+        ]);
 
         $category = Category::where('slug', 'monitor-risers')->firstOrFail();
+        $createRes->assertRedirect("/admin/categories/{$category->id}");
+
+        $this->actingAs($owner)
+            ->get("/admin/categories/{$category->id}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Categories/Form')
+                ->where('mode', 'edit')
+                ->where('categoryId', (string) $category->id)
+                ->where('initialValues.name', 'Monitor Risers')
+            );
 
         $this->actingAs($owner)->post('/admin/products', [
             'name' => 'Radiant Ergonomic Monitor Stand',

@@ -7,6 +7,8 @@ export const adminRoutes = {
     productEdit: (id: string | number) => `/admin/products/${id}`,
     productsBulkStatus: () => '/admin/products/bulk-status',
     categories: () => '/admin/categories',
+    categoryCreate: () => '/admin/categories/new',
+    categoryEdit: (id: string | number) => `/admin/categories/${id}`,
     categoryItem: (id: string | number) => `/admin/categories/${id}`,
     seo: () => '/admin/seo',
     seoUpsert: () => '/admin/seo',
@@ -48,6 +50,8 @@ export function getAdminPageTitle(pathname: string): string {
     if (pathname.startsWith('/admin/products/new')) return 'Create Product';
     if (/^\/admin\/products\/\d+/.test(pathname)) return 'Edit Product';
     if (pathname.startsWith('/admin/products')) return 'Products';
+    if (pathname.startsWith('/admin/categories/new')) return 'Create Category';
+    if (/^\/admin\/categories\/\d+/.test(pathname)) return 'Edit Category';
     if (pathname.startsWith('/admin/categories')) return 'Categories';
     if (pathname.startsWith('/admin/seo')) return 'SEO Manager';
     if (pathname.startsWith('/admin/sitemaps')) return 'Sitemap Manager';
