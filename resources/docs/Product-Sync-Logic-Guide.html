@@ -439,7 +439,7 @@ code {
                 <tbody>
             <tr>
               <td class="cond-col">Category Lookup (resolveCategoryId)</td>
-              <td>IF categoryName is blank or invalid slug → assigns default category (first category, or creates &#x27;General&#x27;). ELSE firstOrCreate active Category by slug.</td>
+              <td>IF existing matched product already has a category_id → keeps its existing category untouched (does NOT create or switch to Amazon category). ELSE IF categoryName is blank/invalid → assigns default category; ELSE firstOrCreate active Category by slug.</td>
             </tr>
             
 
@@ -450,8 +450,8 @@ code {
             
 
             <tr>
-              <td class="cond-col">IF Existing Product Found → Update Rule</td>
-              <td>Updates amazon_asin &amp; amazon_url; sets status = defaultImportStatus (ACTIVE or DRAFT) IF inStock, ELSE forces DRAFT; updates category_id IF Amazon returned one. Preserves custom manual edits by ONLY filling thumbnail, short_description, description, highlights, or gallery images when currently empty/placeholder!</td>
+              <td class="cond-col">IF Existing Product Found → No-Override Protection</td>
+              <td>NEVER overrides existing product title, slug, SKU, category, custom status (e.g. DRAFT/ARCHIVED stays as edited), non-empty amazon_asin/amazon_url, thumbnail, short_description, description, highlights, or existing gallery images. Only fills fields that are currently blank/placeholder — EXCEPT if stock drops to 0 / unavailable while currently ACTIVE, it moves ACTIVE → DRAFT.</td>
             </tr>
             
 

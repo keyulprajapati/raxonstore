@@ -155,11 +155,12 @@ class MarketplaceProductSyncService
             $syncedProductIds = [];
 
             foreach ($items as $item) {
-                $categoryId = $this->resolveCategoryId($item->categoryName, $defaultCategoryId);
                 $product = $this->findExistingProduct($item);
 
                 if ($product) {
-                    $this->updateExistingProduct($product, $item, $categoryId, $defaultStatus);
+                    $categoryId = $product->category_id
+                        ?? $this->resolveCategoryId($item->categoryName, $defaultCategoryId);
+                    $this->updateExistingProduct($product, $item, $categoryId);
                     $this->backfillCategoryImage($categoryId, $item->thumbnailUrl);
                     $syncedProductIds[] = $product->id;
                     $updated++;
@@ -171,6 +172,7 @@ class MarketplaceProductSyncService
                     continue;
                 }
 
+                $categoryId = $this->resolveCategoryId($item->categoryName, $defaultCategoryId);
                 $newProduct = $this->createNewProduct($item, $categoryId, $defaultStatus, $connection->platform);
                 $this->backfillCategoryImage($categoryId, $item->thumbnailUrl);
                 $syncedProductIds[] = $newProduct->id;
@@ -225,15 +227,19 @@ class MarketplaceProductSyncService
         Product $product,
         SyncedMarketplaceProductData $item,
         int $categoryId,
-        ProductStatus $defaultStatus,
     ): void {
-        $updates = [
-            'amazon_asin' => $item->externalId,
-            'amazon_url' => $item->marketplaceUrl,
-            'status' => $item->inStock ? $defaultStatus : ProductStatus::DRAFT,
-        ];
+        $updates = [];
 
-        if ($item->categoryName !== null) {
+        if (! $product->amazon_asin && $item->externalId !== '') {
+            $updates['amazon_asin'] = $item->externalId;
+        }
+        if (! $product->amazon_url && $item->marketplaceUrl !== '') {
+            $updates['amazon_url'] = $item->marketplaceUrl;
+        }
+        if (! $item->inStock && $product->status === ProductStatus::ACTIVE) {
+            $updates['status'] = ProductStatus::DRAFT;
+        }
+        if ($product->category_id === null) {
             $updates['category_id'] = $categoryId;
         }
 
@@ -250,7 +256,9 @@ class MarketplaceProductSyncService
             $updates['highlights'] = $item->highlights;
         }
 
-        $product->update($updates);
+        if ($updates !== []) {
+            $product->update($updates);
+        }
 
         if ($item->galleryUrls !== [] && $product->images()->count() === 0) {
             foreach ($item->galleryUrls as $index => $url) {

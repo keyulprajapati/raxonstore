@@ -245,4 +245,92 @@ final class MarketplaceSyncTest extends TestCase
                 ->where('stats.topProductsTotal', 7)
             );
     }
+
+    public function test_sync_does_not_override_existing_product_or_assigned_category(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+
+        MarketplaceConnection::query()->create([
+            'platform' => 'AMAZON',
+            'enabled' => true,
+            'auto_sync_frequency' => 'hourly',
+            'default_import_status' => 'ACTIVE',
+            'credentials' => [
+                'client_id' => 'amzn-id',
+                'client_secret' => 'amzn-secret',
+                'refresh_token' => 'amzn-refresh',
+                'seller_id' => 'SELLER1',
+                'marketplace_id' => 'A21TJRUUN4KGV',
+                'endpoint' => 'https://sellingpartnerapi-eu.amazon.com',
+            ],
+        ]);
+
+        $customCategory = \App\Models\Category::factory()->create([
+            'name' => 'Custom Desk Organizers',
+            'slug' => 'custom-desk-organizers',
+            'image_url' => '/images/custom-cat.png',
+        ]);
+
+        $existingProduct = Product::factory()->create([
+            'name' => 'Custom Edited Title',
+            'sku' => 'RAD-CUSTOM-01',
+            'amazon_asin' => 'B09CUSTOM1',
+            'amazon_url' => 'https://www.amazon.in/dp/B09CUSTOM1',
+            'short_description' => 'Manual short copy',
+            'description' => 'Manual full copy',
+            'highlights' => ['Manual highlight'],
+            'thumbnail_url' => '/images/manual-thumb.png',
+            'status' => \App\Enums\ProductStatus::ARCHIVED,
+            'category_id' => $customCategory->id,
+        ]);
+
+        $tsv = implode("\n", [
+            "item-name\titem-description\tseller-sku\tasin1\tquantity\timage-url\tstatus",
+            "Amazon Raw Title\tAmazon Raw Desc\tRAD-CUSTOM-01\tB09CUSTOM1\t10\thttps://example.com/amz.jpg\tActive",
+        ]);
+
+        Http::fake([
+            'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'lwa-token', 'expires_in' => 3600]),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports' => Http::response(['reportId' => 'rep-c1']),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/reports/rep-c1' => Http::response([
+                'processingStatus' => 'DONE',
+                'reportDocumentId' => 'doc-c1',
+            ]),
+            'https://sellingpartnerapi-eu.amazon.com/reports/2021-06-30/documents/doc-c1' => Http::response([
+                'url' => 'https://reports.example.com/listings-custom.tsv',
+            ]),
+            'https://reports.example.com/listings-custom.tsv' => Http::response($tsv),
+            'https://sellingpartnerapi-eu.amazon.com/catalog/2022-04-01/items/B09CUSTOM1*' => Http::response([
+                'summaries' => [[
+                    'browseClassification' => ['displayName' => 'Amazon Study Tables'],
+                ]],
+                'attributes' => [
+                    'bullet_point' => [['value' => 'Amazon bullet']],
+                    'product_description' => [['value' => 'Amazon catalog description']],
+                ],
+                'images' => [[
+                    'images' => [
+                        ['variant' => 'MAIN', 'link' => 'https://example.com/amz-hd.jpg'],
+                    ],
+                ]],
+            ]),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.marketplace-sync.sync', 'amazon'))
+            ->assertRedirect();
+
+        $existingProduct->refresh();
+        $customCategory->refresh();
+
+        $this->assertSame('Custom Edited Title', $existingProduct->name);
+        $this->assertSame('Manual short copy', $existingProduct->short_description);
+        $this->assertSame('Manual full copy', $existingProduct->description);
+        $this->assertSame(['Manual highlight'], $existingProduct->highlights);
+        $this->assertSame('/images/manual-thumb.png', $existingProduct->thumbnail_url);
+        $this->assertSame(\App\Enums\ProductStatus::ARCHIVED, $existingProduct->status);
+        $this->assertSame($customCategory->id, $existingProduct->category_id);
+        $this->assertSame('/images/custom-cat.png', $customCategory->image_url);
+        $this->assertDatabaseMissing('categories', ['slug' => 'amazon-study-tables']);
+    }
 }
