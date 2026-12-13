@@ -89,6 +89,9 @@ final class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => $settings?->brand_name ?? config('app.name', 'Radiant'),
+            'gaMeasurementId' => ! $isAdminRoute
+                ? trim((string) (config('analytics.measurement_id') ?: ($settings?->ga4_measurement_id ?? '')))
+                : null,
             'auth' => [
                 'user' => $user !== null ? (new AdminUserResource($user))->resolve($request) : null,
                 'permissions' => [

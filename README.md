@@ -21,6 +21,7 @@
 |---|---|---|---|
 | `laravel/framework` | `^12.0` | `12.74.0` | Core application framework, Eloquent, Queue, Cache |
 | `inertiajs/inertia-laravel` | `^2.0` | `2.0.28` | Server-side Inertia adapter |
+| `spatie/laravel-analytics` | `^5.7` | `5.7.2` | Google Analytics 4 (GA4) reporting client |
 | `tightenco/ziggy` | `^2.4` | `2.7.0` | Laravel named routes exposed to frontend |
 | `laravel/tinker` | `^2.10.1` | `2.11.1` | Artisan REPL |
 | `phpunit/phpunit` *(dev)* | `^11.5.3` | `11.5.56` | Automated test runner |
@@ -130,6 +131,10 @@ Copy `.env.example` to `.env` (`cp .env.example .env`) and configure:
 |---|---|
 | `ADMIN_DEFAULT_EMAIL` | Default email used by `RadiantSeeder` & `radiant:set-admin-password` |
 | `ADMIN_DEFAULT_PASSWORD` | Initial admin password used when seeding (`12+` chars in `SetAdminPasswordCommand`) |
+
+### Google Analytics 4 (`config/analytics.php`)
+- Place the Google Cloud service account JSON at `storage/app/analytics/service-account-credentials.json` (gitignored).
+- Configure `ANALYTICS_PROPERTY_ID` (numeric GA4 Property ID) and optional `GA4_MEASUREMENT_ID` (`G-...` storefront `gtag.js`) in `.env` or directly in **Admin → Analytics → Configure GA4**.
 
 ### Amazon SP-API Environment Config (`config/services.php`)
 **Credentials (LWA Client ID, LWA Client Secret, Refresh Token, Seller ID, Marketplace ID) are stored encrypted in the database** (`marketplace_connections` table) and configured from the UI at `/admin/marketplace-sync` — not in `.env`.

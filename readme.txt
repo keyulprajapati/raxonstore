@@ -26,6 +26,7 @@ Required PHP 8.4 Extensions:
 Backend PHP Packages (composer.json):
 - laravel/framework          ^12.0
 - inertiajs/inertia-laravel  ^2.0
+- spatie/laravel-analytics   ^5.7
 - tightenco/ziggy            ^2.4
 - laravel/tinker             ^2.10.1
 Dev Dependencies:
@@ -82,6 +83,11 @@ Frontend JavaScript Packages (package.json):
    - DB_CONNECTION=sqlite (or configure MySQL credentials if using Hostinger MySQL)
    - QUEUE_CONNECTION=database (or `sync` if running without cron queue worker)
    - AMAZON_SP_ENV=production
+   - ANALYTICS_PROPERTY_ID= (numeric GA4 Property ID, optional if set in Admin UI)
+   - GA4_MEASUREMENT_ID= (optional G-XXXXXXXXXX storefront tag)
+
+   Place Google Analytics service account JSON at:
+   storage/app/analytics/service-account-credentials.json (gitignored)
 
 4) Database setup (if using SQLite):
    touch database/database.sqlite

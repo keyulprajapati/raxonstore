@@ -47,6 +47,8 @@ class SiteSetting extends Model
         'footer_quick_links',
         'contact_email',
         'amazon_store_url',
+        'ga4_property_id',
+        'ga4_measurement_id',
     ];
 
     protected function casts(): array

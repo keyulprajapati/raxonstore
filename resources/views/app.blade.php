@@ -16,6 +16,19 @@
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead
+
+        @php
+            $gaMeasurementId = trim((string) ($page['props']['gaMeasurementId'] ?? ''));
+        @endphp
+        @if(!request()->is('admin*') && preg_match('/^G-[A-Z0-9]{4,20}$/i', $gaMeasurementId) === 1)
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaMeasurementId }}"></script>
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', @json($gaMeasurementId));
+            </script>
+        @endif
     </head>
     <body class="min-h-full bg-cream text-charcoal font-sans flex flex-col">
         @inertia

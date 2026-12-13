@@ -18,6 +18,7 @@ export const adminRoutes = {
     sitemapsControl: () => '/admin/sitemaps/control',
     sitemapsCustomDelete: (id: string | number) => `/admin/sitemaps/custom/${id}`,
     analytics: () => '/admin/analytics',
+    analyticsConfig: () => '/admin/analytics/config',
     media: () => '/admin/media',
     mediaDelete: (id: string | number) => `/admin/media/${id}`,
     marketplaceSync: () => '/admin/marketplace-sync',

@@ -47,6 +47,55 @@ export interface ClickRow {
     };
 }
 
+export interface GaDailyPoint {
+    date: string;
+    visitors: number;
+    pageViews: number;
+}
+
+export interface GaTopPageItem {
+    title: string;
+    url: string;
+    pageViews: number;
+}
+
+export interface GaReferrerItem {
+    source: string;
+    pageViews: number;
+}
+
+export interface GaCountryItem {
+    country: string;
+    pageViews: number;
+}
+
+export interface GaUserTypeItem {
+    type: string;
+    users: number;
+}
+
+export interface GoogleAnalyticsReport {
+    days: number;
+    propertyId: string;
+    measurementId: string;
+    propertyIdFromEnv: boolean;
+    measurementIdFromEnv: boolean;
+    hasCredentials: boolean;
+    serviceAccountEmail: string | null;
+    projectId: string | null;
+    status: 'connected' | 'needs_property_id' | 'missing_credentials' | 'error' | 'unconfigured';
+    errorMessage: string | null;
+    summary: {
+        totalVisitors: number;
+        totalPageViews: number;
+    };
+    dailySeries: GaDailyPoint[];
+    topPages: GaTopPageItem[];
+    topReferrers: GaReferrerItem[];
+    topCountries: GaCountryItem[];
+    userTypes: GaUserTypeItem[];
+}
+
 export interface AnalyticsPageData {
     totalClicks: number;
     amazonClicks: number;
@@ -55,4 +104,5 @@ export interface AnalyticsPageData {
     page: number;
     pageSize: number;
     total: number;
+    googleAnalytics: GoogleAnalyticsReport;
 }

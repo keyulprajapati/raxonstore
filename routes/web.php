@@ -107,6 +107,7 @@ Route::prefix('admin')
             Route::delete('/media/{asset}', [MediaController::class, 'destroy'])->name('media.destroy');
 
             Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+            Route::put('/analytics/config', [AnalyticsController::class, 'updateConfig'])->name('analytics.config');
 
             Route::put('/marketplace-sync/{platform}', [MarketplaceSyncController::class, 'update'])->name('marketplace-sync.update');
             Route::post('/marketplace-sync/{platform}/test', [MarketplaceSyncController::class, 'test'])->name('marketplace-sync.test');

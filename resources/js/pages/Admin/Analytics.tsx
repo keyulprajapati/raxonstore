@@ -1,5 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ClickEventsTable, LazyClicksChart, type AnalyticsPageData } from '@/features/analytics';
+import {
+    ClickEventsTable,
+    GoogleAnalyticsSection,
+    LazyClicksChart,
+    type AnalyticsPageData,
+} from '@/features/analytics';
 import { AdminLayout } from '@/layouts/AdminLayout';
 
 export default function Analytics({
@@ -10,10 +15,13 @@ export default function Analytics({
     page,
     pageSize,
     total,
+    googleAnalytics,
 }: AnalyticsPageData) {
     return (
-        <AdminLayout title="Redirect Analytics">
+        <AdminLayout title="Analytics">
             <div className="space-y-6">
+                <GoogleAnalyticsSection report={googleAnalytics} />
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Card className="border-border shadow-none">
                         <CardContent className="p-5">
