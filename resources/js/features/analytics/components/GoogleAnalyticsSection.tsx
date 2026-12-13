@@ -180,13 +180,13 @@ export function GoogleAnalyticsSection({ report }: { report: GoogleAnalyticsRepo
 
                                 <div className="space-y-1.5">
                                     <Label htmlFor="ga4_measurement_id" className="text-xs font-medium">
-                                        GA4 Measurement ID (Optional Tracking Tag)
+                                        GA4 Measurement / GTM Tag ID
                                     </Label>
                                     <Input
                                         id="ga4_measurement_id"
                                         value={form.data.ga4_measurement_id}
                                         onChange={(e) => form.setData('ga4_measurement_id', e.target.value)}
-                                        placeholder="e.g. G-XXXXXXXXXX"
+                                        placeholder="e.g. G-XXXXXXXXXX or GTM-5ZNQPTJX"
                                         disabled={report.measurementIdFromEnv}
                                         className="h-9 bg-white font-mono text-xs"
                                     />
@@ -195,7 +195,7 @@ export function GoogleAnalyticsSection({ report }: { report: GoogleAnalyticsRepo
                                     ) : form.errors.ga4_measurement_id ? (
                                         <p className="text-[11px] text-destructive">{form.errors.ga4_measurement_id}</p>
                                     ) : (
-                                        <p className="text-[11px] text-muted-foreground">Injects gtag.js automatically on storefront</p>
+                                        <p className="text-[11px] text-muted-foreground">Injects gtag.js (G-) or Tag Manager (GTM-) on storefront</p>
                                     )}
                                 </div>
 

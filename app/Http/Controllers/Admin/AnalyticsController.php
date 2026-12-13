@@ -53,10 +53,10 @@ final class AnalyticsController extends Controller
 
         $validated = $request->validate([
             'ga4_property_id' => ['nullable', 'string', 'max:32', 'regex:/^\d{5,20}$/'],
-            'ga4_measurement_id' => ['nullable', 'string', 'max:32', 'regex:/^G-[A-Z0-9]{4,20}$/i'],
+            'ga4_measurement_id' => ['nullable', 'string', 'max:32', 'regex:/^(G|GTM)-[A-Z0-9]{4,20}$/i'],
         ], [
             'ga4_property_id.regex' => 'GA4 Property ID must be numeric (e.g. 412345678 from GA4 Admin -> Property Settings).',
-            'ga4_measurement_id.regex' => 'Measurement ID must look like G-XXXXXXXXXX.',
+            'ga4_measurement_id.regex' => 'Tag ID must look like G-XXXXXXXXXX (GA4) or GTM-XXXXXXX (Tag Manager).',
         ]);
 
         $setting = SiteSetting::query()->where('setting_key', 'default')->first();

@@ -123,5 +123,22 @@ final class GoogleAnalyticsTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('googletagmanager.com/gtag/js?id=G-ABC123DEF4', false);
+
+        $this->actingAs($admin)
+            ->put(route('admin.analytics.config'), [
+                'ga4_property_id' => '412345678',
+                'ga4_measurement_id' => 'GTM-5ZNQPTJX',
+            ])
+            ->assertRedirect();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=', false)
+            ->assertSee('GTM-5ZNQPTJX', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('GTM-5ZNQPTJX', false);
     }
 }
