@@ -27,6 +27,7 @@ Backend PHP Packages (composer.json):
 - laravel/framework          ^12.0
 - inertiajs/inertia-laravel  ^2.0
 - spatie/laravel-analytics   ^5.7
+- opcodesio/log-viewer       ^3.24
 - tightenco/ziggy            ^2.4
 - laravel/tinker             ^2.10.1
 Dev Dependencies:
@@ -149,4 +150,7 @@ Verification & Code Quality Commands:
 - User Manuals (PDFs)  : /admin/manuals (complete handbook + per-module guides)
 - Product Sync Logic   : /admin/guides/product-sync-logic.pdf
 - Marketplace Sync     : /admin/marketplace-sync (Amazon SP-API keys saved encrypted in DB)
+- Queue & Job Logs     : /admin/jobs (failed_jobs traces/retry, pending jobs, sync failure hints)
+- Log Viewer           : /admin/log-viewer (opcodesio/log-viewer, zero DB bloat, OWNER/ADMIN only)
+- Google Analytics GA4 : /admin/analytics (spatie/laravel-analytics reports + Configure GA4)
 ================================================================================

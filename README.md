@@ -22,6 +22,7 @@
 | `laravel/framework` | `^12.0` | `12.74.0` | Core application framework, Eloquent, Queue, Cache |
 | `inertiajs/inertia-laravel` | `^2.0` | `2.0.28` | Server-side Inertia adapter |
 | `spatie/laravel-analytics` | `^5.7` | `5.7.2` | Google Analytics 4 (GA4) reporting client |
+| `opcodesio/log-viewer` | `^3.24` | `3.24.2` | Lightweight file-based Laravel Log Viewer (0 DB storage) |
 | `tightenco/ziggy` | `^2.4` | `2.7.0` | Laravel named routes exposed to frontend |
 | `laravel/tinker` | `^2.10.1` | `2.11.1` | Artisan REPL |
 | `phpunit/phpunit` *(dev)* | `^11.5.3` | `11.5.56` | Automated test runner |
@@ -244,6 +245,8 @@ php artisan marketplace:sync
 - `GET /admin/products`, `GET /admin/products/new`, `GET /admin/products/{product}` — Catalog CRUD & bulk status updates (`OWNER`/`ADMIN` for mutations)
 - `GET /admin/categories`, `GET /admin/categories/new`, `GET /admin/categories/{category}` — Category list & dedicated Create / Edit pages
 - `GET /admin/marketplace-sync` — Database-backed Amazon SP-API credentials form (with admin-only secret reveal), connection test (`Test`), manual queued sync (`Sync Now`), and paginated sync logs with start/end times
+- `GET /admin/jobs` & `GET /admin/log-viewer` — Queue & Job Logs diagnostics (`failed_jobs` traces/retry, pending `jobs`, sync error hints) + lightweight `opcodesio/log-viewer` (`OWNER`/`ADMIN` only, 0 extra DB tables)
+- `GET /admin/analytics` — Google Analytics 4 (GA4) traffic reports (`spatie/laravel-analytics`) + outbound Amazon redirect analytics
 - `GET /admin/manuals`, `/admin/guides/user-manual`, `/admin/guides/product-sync-logic` (plus `.pdf` downloads) — Non-technical module PDF manuals & Product Sync IF/ELSE logic reference
 - `GET /admin/guides/amazon-sync` & `/admin/guides/amazon-keys` (plus `.pdf` downloads) — Internal SP-API key setup documentation (`OWNER`/`ADMIN` only)
 - `GET /admin/seo`, `/admin/sitemaps`, `/admin/analytics`, `/admin/media`, `/admin/settings`

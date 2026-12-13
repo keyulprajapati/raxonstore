@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Support\StorefrontCache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -100,6 +101,11 @@ class MarketplaceProductSyncService
                 ],
             ]);
         } catch (Throwable $e) {
+            Log::error("Marketplace sync failed for {$normalized}", [
+                'triggered_by' => $triggeredBy,
+                'error' => $e->getMessage(),
+            ]);
+
             $log->update([
                 'status' => 'FAILED',
                 'error_message' => $e->getMessage(),

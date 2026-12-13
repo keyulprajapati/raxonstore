@@ -1,9 +1,9 @@
-import { router, useForm } from '@inertiajs/react';
-import { BookOpen, CheckCircle2, Download, ExternalLink, Eye, EyeOff, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Activity, BookOpen, CheckCircle2, Download, ExternalLink, Eye, EyeOff, PlugZap, RefreshCw, Save, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { AdminPagination } from '@/components/admin/admin-pagination';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -435,8 +435,15 @@ export default function MarketplaceSync({
                 </div>
 
                 <Card className="border-border shadow-none">
-                    <CardHeader className="border-b border-border px-5 py-4">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-5 py-4">
                         <CardTitle className="font-heading text-base font-semibold">Recent Sync Runs</CardTitle>
+                        <Link
+                            href={adminRoutes.jobs()}
+                            className={buttonVariants({ variant: 'outline', size: 'sm', className: 'h-8 text-xs' })}
+                        >
+                            <Activity className="mr-1.5 h-3.5 w-3.5" />
+                            Queue &amp; Error Logs
+                        </Link>
                     </CardHeader>
                     <CardContent className="p-0">
                         {logsTotal === 0 ? (

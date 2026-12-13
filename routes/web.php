@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GuideController;
+use App\Http\Controllers\Admin\JobMonitorController;
 use App\Http\Controllers\Admin\MarketplaceSyncController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProductController;
@@ -73,6 +74,7 @@ Route::prefix('admin')
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/media', [MediaController::class, 'index'])->name('media.index');
         Route::get('/marketplace-sync', [MarketplaceSyncController::class, 'index'])->name('marketplace-sync.index');
+        Route::get('/jobs', [JobMonitorController::class, 'index'])->name('jobs.index');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::get('/manuals', [GuideController::class, 'manuals'])->name('manuals.index');
         Route::get('/guides/user-manual.pdf', [GuideController::class, 'userManualPdf'])->name('guides.user-manual.pdf');
@@ -112,6 +114,11 @@ Route::prefix('admin')
             Route::put('/marketplace-sync/{platform}', [MarketplaceSyncController::class, 'update'])->name('marketplace-sync.update');
             Route::post('/marketplace-sync/{platform}/test', [MarketplaceSyncController::class, 'test'])->name('marketplace-sync.test');
             Route::post('/marketplace-sync/{platform}/sync', [MarketplaceSyncController::class, 'sync'])->name('marketplace-sync.sync');
+
+            Route::post('/jobs/retry-all', [JobMonitorController::class, 'retryAllFailed'])->name('jobs.retry-all');
+            Route::post('/jobs/flush', [JobMonitorController::class, 'flushFailed'])->name('jobs.flush');
+            Route::post('/jobs/{id}/retry', [JobMonitorController::class, 'retryFailed'])->name('jobs.retry');
+            Route::delete('/jobs/{id}', [JobMonitorController::class, 'forgetFailed'])->name('jobs.forget');
 
             // Internal setup guides (files in resources/docs, not public)
             Route::get('/guides/amazon-sync', [GuideController::class, 'amazonSync'])->name('guides.amazon-sync');

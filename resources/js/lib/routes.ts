@@ -25,6 +25,12 @@ export const adminRoutes = {
     marketplaceSyncUpdate: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}`,
     marketplaceSyncTest: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/test`,
     marketplaceSyncRun: (platform: string) => `/admin/marketplace-sync/${platform.toLowerCase()}/sync`,
+    jobs: () => '/admin/jobs',
+    jobsRetryAll: () => '/admin/jobs/retry-all',
+    jobsFlush: () => '/admin/jobs/flush',
+    jobsRetry: (uuid: string) => `/admin/jobs/${encodeURIComponent(uuid)}/retry`,
+    jobsForget: (uuid: string) => `/admin/jobs/${encodeURIComponent(uuid)}`,
+    logViewer: () => '/admin/log-viewer',
     amazonSyncGuide: () => '/admin/guides/amazon-sync',
     amazonSyncGuidePdf: () => '/admin/guides/amazon-sync.pdf',
     amazonKeysGuide: () => '/admin/guides/amazon-keys',
@@ -61,6 +67,7 @@ export function getAdminPageTitle(pathname: string): string {
     if (pathname.startsWith('/admin/analytics')) return 'Redirect Analytics';
     if (pathname.startsWith('/admin/media')) return 'Local Media Storage';
     if (pathname.startsWith('/admin/marketplace-sync')) return 'Marketplace Sync';
+    if (pathname.startsWith('/admin/jobs')) return 'Queue & Job Logs';
     if (pathname.startsWith('/admin/manuals')) return 'User Manuals';
     if (pathname.startsWith('/admin/settings')) return 'Site & Robots Settings';
     return 'Dashboard';
